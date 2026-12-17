@@ -1,0 +1,213 @@
+# Default settings of meter-reader.
+#
+# The web UI writes the settings to settings.yaml in the config folder. Every value that is missing there is taken from
+# this file, so settings.yaml only needs the values you change. This file is copied to the config folder on every
+# start as a reference; changes to that copy have no effect.
+
+# Format of the file, raised when the structure changes. Do not change it.
+version: 2
+
+general:
+  # Read the meters on their interval. Off until the setup wizard is finished; without it meters are only read on
+  # request (button "Read now" or the MQTT command).
+  schedulerEnabled: false
+  # Readings older than this many days are deleted together with their pictures.
+  historyDays: 90
+  # Pictures (raw and processed) kept per meter; the oldest are deleted first. 0 keeps no pictures.
+  imagesKept: 100
+
+mqtt:
+  # Connect to the broker. Off until a broker is set up in the wizard or on the page Home Assistant.
+  enabled: false
+  # Address of the broker: mqtt://host:1883 or mqtts://host:8883.
+  url: ""
+  username: ""
+  # Stored in plain text, protect the config folder.
+  password: ""
+  clientId: meter-reader
+  # Topic below which states, availability and commands live: <baseTopic>/<meter>/value and so on.
+  baseTopic: meter-reader
+  # Creates the entities in Home Assistant on its own.
+  discoveryEnabled: true
+  # Prefix of the discovery topics, as set in the MQTT integration of Home Assistant.
+  discoveryPrefix: homeassistant
+  # Birth topic of Home Assistant; the discovery is sent again when it reports online.
+  statusTopic: homeassistant/status
+  # The broker keeps the last state for new subscribers.
+  retain: true
+
+models:
+  # GitHub repository and folder with the .tflite files.
+  repository: jomjol/AI-on-the-edge-device
+  branch: main
+  path: sd-card/config
+  # Hours between two checks for new versions.
+  checkIntervalHours: 24
+  # Install newer versions on their own when the check finds them. A version chosen by hand is pinned and skipped.
+  autoUpdate: false
+  # Older versions kept on disk per type after an update, to switch back without a download. 0 deletes them.
+  keepVersions: 2
+  # Chosen model per type. source is catalog (file of the repository) or url (own file, no update check).
+  # pinned: true keeps the version also when autoUpdate is on.
+  selections:
+    dig-class100:
+      source: catalog
+      file: dig-class100-0182-s2_q.tflite
+      url: ""
+      pinned: false
+    dig-cont:
+      source: catalog
+      file: dig-cont_0900_s3_q.tflite
+      url: ""
+      pinned: false
+    dig-class11:
+      source: catalog
+      file: dig-class11_1910_s2_q.tflite
+      url: ""
+      pinned: false
+    ana-cont:
+      source: catalog
+      file: ana-cont_1500_s2_q.tflite
+      url: ""
+      pinned: false
+    ana-class100:
+      source: catalog
+      file: null
+      url: ""
+      pinned: false
+
+# Values per kind of meter (water, gas, electricity, heat, other). A new meter takes them for unit, icon and device class
+# in Home Assistant and for the largest change per minute of the plausibility check.
+kinds:
+  water:
+    unit: m³
+    icon: mdi:water
+    deviceClass: water
+    maxRate: 0.1
+  gas:
+    unit: m³
+    icon: mdi:meter-gas
+    deviceClass: gas
+    maxRate: 0.1
+  electricity:
+    unit: kWh
+    icon: mdi:flash
+    deviceClass: energy
+    maxRate: 1
+  heat:
+    unit: kWh
+    icon: mdi:radiator
+    deviceClass: energy
+    maxRate: 1
+  other:
+    unit: ""
+    icon: mdi:counter
+    deviceClass: ""
+    maxRate: 0
+
+# Template for every meter: values a meter in "meters" does not set are taken from here (and from "kinds").
+meterDefaults:
+  # Read this meter on its interval.
+  enabled: true
+  source:
+    # Snapshot URL that returns a JPEG, e.g. http://192.168.1.50:8081/ for ESPHome.
+    url: ""
+    # HTTP basic auth of the camera, empty for none.
+    username: ""
+    password: ""
+    # Seconds between two readings, at least 10.
+    intervalSeconds: 300
+    # Seconds to wait for the picture.
+    timeoutSeconds: 20
+    # Further attempts when the camera does not answer, and seconds between them.
+    retries: 2
+    retryDelaySeconds: 10
+  image:
+    # 0, 90, 180 or 270 degrees clockwise.
+    rotation: 0
+    # -45 to 45 degrees on top of the rotation, clockwise.
+    fineRotation: 0
+    mirrorHorizontal: false
+    mirrorVertical: false
+    # Quality of the stored pictures, 1 to 100.
+    jpegQuality: 85
+    adjustment:
+      # Stretches the histogram of the whole picture.
+      autoContrast: false
+      # -100 to 100.
+      brightness: 0
+      # -100 to 100.
+      contrast: 0
+      # 0.2 to 5, 1 leaves the picture.
+      gamma: 1
+      grayscale: false
+      invert: false
+      # -100 (gray) to 100.
+      saturation: 0
+      # 0 to 100, strength of an unsharp mask.
+      sharpness: 0
+    alignment:
+      # Moves the picture so that the references are found at their place.
+      enabled: false
+      # Pixels the references are searched around their position.
+      searchRange: 40
+      # Mean difference per pixel above which a reference counts as not found, 0 = no limit.
+      maxDifference: 0
+      # Areas of the picture used as references, set in the editor; their pixels are stored in references/.
+      references: []
+  recognition:
+    # Model for digit rolls: dig-class100, dig-cont or dig-class11.
+    digitModel: dig-class100
+    # Model for pointers: ana-cont or ana-class100.
+    analogModel: ana-cont
+    # dig-cont only: a digit whose two best classes sum up below this is unreadable (N).
+    confidenceThreshold: 0.5
+    # Stretches the contrast of every region on its own before it goes to the model.
+    normalizeRegions: true
+    # Regions from the most to the least significant position, set in the editor:
+    # - {id, name, kind: digit|analog, x, y, width, height, counterClockwise}
+    regions: []
+  value:
+    # Moves the decimal point: -3 makes 00793100 to 00793.100.
+    decimalShift: 0
+    # Adds the fraction of the last position as one more decimal.
+    extendedResolution: false
+    # Drops unreadable leading positions instead of failing.
+    ignoreLeadingNaN: false
+    # The digit before the first pointer turns continuously with the pointer instead of jumping.
+    continuousLastDigit: false
+    # Pointer value from which the digit before the pointers counts as turning.
+    transitionStart: 9.2
+  plausibility:
+    # Allow values below the last one.
+    allowNegative: false
+    # Largest allowed change, 0 = no limit; per minute or absolute (maxRateType: perMinute or absolute).
+    # Empty (null) takes the value of the kind.
+    maxRate: null
+    maxRateType: perMinute
+    # Changes up to this many steps of the last decimal are ignored (jitter), 0 = off.
+    changeThreshold: 0
+    # Unreadable positions (N) are taken from the previous value.
+    usePreviousForNaN: true
+    # The previous value is only used if it is not older than this, 0 = always.
+    previousValueMaxAgeMinutes: 0
+    # Accepts a rejected value after it was read this many times in a row, 0 = never.
+    acceptAfterRejections: 0
+  homeAssistant:
+    # Publish this meter via MQTT discovery.
+    enabled: true
+    # Object id of the value entity; empty = <id>_value, e.g. sensor.water_value.
+    entityId: ""
+    # Empty (null) takes the values of the kind.
+    unit: null
+    icon: null
+    deviceClass: null
+    stateClass: total_increasing
+    # Decimals Home Assistant shows.
+    precision: 3
+    # Publish the processed picture as image entity.
+    publishImage: true
+
+# The meters, created in the web UI. Every meter needs id (a-z, 0-9, dashes), name and kind; everything else falls back
+# to meterDefaults.
+meters: []

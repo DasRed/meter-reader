@@ -1,0 +1,23 @@
+@import 'tailwindcss';
+@import '../style/tokens.css';
+@import '../style/base.css';
+@import '../style/layout.css';
+@import '../style/components.css';
+@import '../style/meter.css';
+
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+@theme inline {
+    --color-bg: var(--bg);
+    --color-surface: var(--surface);
+    --color-surface-2: var(--surface-2);
+    --color-text: var(--text);
+    --color-text-soft: var(--text-soft);
+    --color-text-muted: var(--text-muted);
+    --color-line: var(--line);
+    --color-accent: var(--accent);
+    --color-accent-strong: var(--accent-strong);
+    --color-accent-soft: var(--accent-soft);
+    --font-sans: var(--font-sans);
+    --font-mono: var(--font-mono);
+}

@@ -1,0 +1,63 @@
+{
+    "name": "@dasred/meter-reader",
+    "version": "0.0.0",
+    "description": "Reads water, gas and electricity meters from camera snapshots with the TFLite models of AI-on-the-edge and publishes the values to Home Assistant via MQTT discovery",
+    "type": "module",
+    "author": "Marco Starker",
+    "license": "MIT",
+    "private": true,
+    "bugs": {
+        "url": "https://github.com/dasred/meter-reader/issues"
+    },
+    "homepage": "https://www.marco-starker.de/en/projects/meter-reader",
+    "engines": {
+        "node": ">=26.12.1",
+        "npm": ">=11.20.0"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/dasred/meter-reader.git"
+    },
+    "keywords": [
+        "home-assistant",
+        "mqtt",
+        "meter-reading",
+        "water-meter",
+        "tflite",
+        "ai-on-the-edge",
+        "esp32-cam",
+        "esphome"
+    ],
+    "scripts": {
+        "dev": "next dev --port 40190",
+        "build": "next build",
+        "start": "PORT=${PORT:-40190} node .next/standalone/server.js",
+        "lint": "oxlint",
+        "typecheck": "next typegen && tsc --noEmit",
+        "test": "npm run typecheck && npm run lint && vitest run",
+        "coverage": "vitest run --coverage --reporter=default --reporter=junit --outputFile.junit=coverage/reports/unittest.xml"
+    },
+    "dependencies": {
+        "@fontsource-variable/ibm-plex-sans": "^5.3.1",
+        "@fontsource/ibm-plex-mono": "^5.3.2",
+        "@tabler/icons-react": "^3.59.0",
+        "jpeg-js": "^0.4.4",
+        "mqtt": "^5.18.0",
+        "next": "^16.5.3",
+        "next-intl": "^4.17.4",
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1",
+        "yaml": "^2.9.1"
+    },
+    "devDependencies": {
+        "@tailwindcss/postcss": "^4.3.5",
+        "@types/node": "^26.6.12",
+        "@types/react": "^19.3.4",
+        "@types/react-dom": "^19.3.0",
+        "@vitest/coverage-v8": "^5.1.2",
+        "oxlint": "^1.98.0",
+        "tailwindcss": "^4.3.5",
+        "typescript": "^7.0.2",
+        "vitest": "^5.1.2"
+    }
+}

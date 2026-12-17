@@ -1,0 +1,16 @@
+export default {
+    'Config folder':   'Config folder',
+    Log:               'Log',
+    'Log level':       'Log level',
+    Login:             'Login',
+    'No entries yet':  'No entries yet',
+    Node:              'Node.js',
+    off:               'off',
+    on:                'on',
+    'on, user {user}': 'on, user {user}',
+    Save:              'Save',
+    Schedule:          'Schedule',
+    'Settings file':   'Settings file',
+    System:            'System',
+    Version:           'Version',
+} as const;

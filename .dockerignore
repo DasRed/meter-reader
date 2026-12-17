@@ -1,0 +1,8 @@
+*
+!.next/standalone
+!package.json
+# Next.js copies a local .env into the standalone folder – secrets come from the container environment
+.next/standalone/.env*
+# the tracer of the instrumentation follows the dynamic paths into a local config folder and src, neither is needed
+.next/standalone/config
+.next/standalone/src

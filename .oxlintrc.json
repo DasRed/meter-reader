@@ -1,0 +1,80 @@
+{
+    "$schema": "./node_modules/oxlint/configuration_schema.json",
+    "plugins": [
+        "typescript",
+        "react",
+        "react-perf",
+        "import",
+        "unicorn",
+        "nextjs",
+        "jsx-a11y",
+        "vitest"
+    ],
+    "categories": {
+        "correctness": "error",
+        "suspicious": "warn"
+    },
+    "rules": {
+        "curly": "error",
+        "eqeqeq": [
+            "error",
+            "always",
+            {
+                "null": "ignore"
+            }
+        ],
+        "no-var": "error",
+        "prefer-const": "error",
+        "import/no-named-export": "error",
+        "import/no-default-export": "off",
+        "import/no-cycle": "off",
+        "react/react-in-jsx-scope": "off",
+        "react/jsx-key": "error",
+        "react-perf/jsx-no-new-function-as-prop": "off",
+        "react-perf/jsx-no-new-object-as-prop": "off",
+        "react-perf/jsx-no-new-array-as-prop": "off",
+        "react-perf/jsx-no-jsx-as-prop": "off",
+        "nextjs/no-img-element": "off",
+        "unicorn/no-array-reduce": "off",
+        "unicorn/no-null": "off",
+        "typescript/no-extraneous-class": "off",
+        "jsx-a11y/prefer-tag-over-role": "off",
+        "import/no-unassigned-import": [
+            "warn",
+            {
+                "allow": [
+                    "**/*.css",
+                    "@fontsource-variable/**"
+                ]
+            }
+        ]
+    },
+    "overrides": [
+        {
+            "files": [
+                "src/app/**/route.ts",
+                "src/app/**/page.tsx",
+                "src/app/**/layout.tsx",
+                "src/app/sitemap.ts",
+                "src/app/robots.ts",
+                "src/app/manifest.ts",
+                "src/app/**/not-found.tsx",
+                "src/app/**/error.tsx",
+                "src/app/**/apple-icon.tsx",
+                "src/proxy.ts",
+                "src/instrumentation.ts"
+            ],
+            "rules": {
+                "import/no-named-export": "off"
+            }
+        }
+    ],
+    "ignorePatterns": [
+        ".next",
+        "node_modules",
+        "coverage",
+        "next-env.d.ts",
+        "config",
+        ".data"
+    ]
+}

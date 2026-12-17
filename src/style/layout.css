@@ -1,0 +1,233 @@
+.shell {
+    padding-inline: var(--shell-pad);
+}
+
+/* app frame: header on top, bottom navigation on small screens */
+.app-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    height: var(--header-height);
+    padding-inline: var(--shell-pad);
+    border-bottom: 1px solid var(--line);
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    backdrop-filter: blur(8px);
+}
+
+.app-header .brand {
+    margin-inline-end: auto;
+}
+
+.app-nav {
+    display: none;
+    gap: 0.25rem;
+}
+
+.app-nav a,
+.bottom-nav a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.5rem 0.8rem;
+    border-bottom: 2px solid transparent;
+    color: var(--text-soft);
+    font-size: 0.95rem;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.app-nav a:hover,
+.bottom-nav a:hover {
+    color: var(--accent);
+}
+
+.app-nav a[aria-current=page] {
+    border-bottom-color: var(--accent);
+    color: var(--accent);
+}
+
+.bottom-nav {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 20;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 0.35rem 0.4rem calc(0.35rem + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    background: color-mix(in srgb, var(--surface) 94%, transparent);
+    backdrop-filter: blur(12px);
+}
+
+.bottom-nav.is-four {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+.bottom-nav a {
+    flex-direction: column;
+    gap: 0.1rem;
+    padding: 0.35rem 0.2rem;
+    border-radius: var(--radius-small);
+    font-size: 0.7rem;
+    text-align: center;
+}
+
+.bottom-nav a[aria-current=page] {
+    color: var(--accent);
+}
+
+.app-main {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1.5rem, 3vw, 2.5rem);
+    padding: clamp(1.2rem, 3vw, 2.2rem) var(--shell-pad) calc(6rem + env(safe-area-inset-bottom));
+}
+
+.page-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.page-head > div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+/* a dimension line with arrow heads under the title of a sheet */
+.page-head::after {
+    flex-basis: 100%;
+    height: 9px;
+    content: '';
+    background:
+        linear-gradient(var(--accent), var(--accent)) center / calc(100% - 2px) 1px no-repeat,
+        linear-gradient(var(--accent), var(--accent)) left / 1px 100% no-repeat,
+        linear-gradient(var(--accent), var(--accent)) right / 1px 100% no-repeat;
+    opacity: 0.55;
+}
+
+.app-footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.2rem;
+    padding: 1.5rem var(--shell-pad) calc(6rem + env(safe-area-inset-bottom));
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+.app-footer a {
+    color: var(--text-muted);
+}
+
+@media (min-width: 64rem) {
+    .app-nav {
+        display: flex;
+    }
+
+    .bottom-nav,
+    .app-header .app-settings-link {
+        display: none;
+    }
+
+    .app-main,
+    .app-footer {
+        padding-bottom: 2.5rem;
+    }
+}
+
+/* the drawing set: sheets on a grid of 2 columns, 4 from 48rem, 6 from 80rem */
+.plan {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: dense;
+    gap: var(--gap);
+}
+
+@media (min-width: 48rem) {
+    .plan {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 80rem) {
+    .plan {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+}
+
+.span-2 {
+    grid-column: span 2;
+}
+
+.span-full {
+    grid-column: 1 / -1;
+}
+
+.row-2 {
+    grid-row: span 2;
+}
+
+@media (min-width: 48rem) {
+    .md-span-1 {
+        grid-column: span 1;
+    }
+
+    .md-span-2 {
+        grid-column: span 2;
+    }
+
+    .md-span-3 {
+        grid-column: span 3;
+    }
+
+    .md-span-4 {
+        grid-column: span 4;
+    }
+}
+
+@media (min-width: 80rem) {
+    .xl-span-1 {
+        grid-column: span 1;
+    }
+
+    .xl-span-2 {
+        grid-column: span 2;
+    }
+
+    .xl-span-3 {
+        grid-column: span 3;
+    }
+
+    .xl-span-4 {
+        grid-column: span 4;
+    }
+
+    .xl-span-6 {
+        grid-column: span 6;
+    }
+}
+
+.stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+}
+
+.cluster {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+@media (min-width: 80rem) {
+    .xl-row-2 {
+        grid-row: span 2;
+    }
+}
