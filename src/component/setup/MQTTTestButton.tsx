@@ -33,7 +33,7 @@ export default function MQTTTestButton(): React.JSX.Element {
     }
 
     return (
-        <div className="stack" style={{gap: '0.6rem'}}>
+        <div className="stack mb-3" style={{gap: '0.6rem'}}>
             <div className="cluster">
                 <button ref={button} className="button" type="button" onClick={test} disabled={pending}>
                     {pending ? <IconLoader2 className="spin" size={18} stroke={1.75} aria-hidden="true"/> : <IconPlugConnected size={18} stroke={1.75} aria-hidden="true"/>}

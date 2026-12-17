@@ -27,13 +27,13 @@ export default async function SetupPage({searchParams}: PagePropsInterface): Pro
     const intros: Record<string, React.ReactNode> = {
         mqtt:    (
             <>
-                <p className="muted">{t('meter-reader sends the values to Home Assistant through an MQTT broker, for example the Mosquitto add-on, and creates the entities there on its own')}</p>
+                <p className="muted mt-2">{t('meter-reader sends the values to Home Assistant through an MQTT broker, for example the Mosquitto add-on, and creates the entities there on its own')}</p>
                 <p className="muted small">{t('Leave the broker empty to set it up later on the page Home Assistant')}</p>
             </>
         ),
-        models:  <p className="muted">{t('The models of AI-on-the-edge recognize the digits and pointers; they are downloaded on their own')}</p>,
-        reading: <p className="muted">{t('Almost done: after this step you add your first meter and draw the regions of its digits')}</p>,
-        storage: <p className="muted">{t('Every reading stores the camera picture and the processed picture, so you can check the result later')}</p>,
+        models:  <p className="muted mt-2">{t('The models of AI-on-the-edge recognize the digits and pointers; they are downloaded on their own')}</p>,
+        reading: <p className="muted mt-2">{t('Almost done: after this step you add your first meter and draw the regions of its digits')}</p>,
+        storage: <p className="muted mt-2">{t('Every reading stores the camera picture and the processed picture, so you can check the result later')}</p>,
     };
     const extras: Record<string, React.ReactNode> = {
         mqtt: <MQTTTestButton/>,
