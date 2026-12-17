@@ -1,3 +1,9 @@
+## [1.0.1](https://github.com/dasred/meter-reader/compare/v1.0.0...v1.0.1) (2026-12-17)
+
+### Bug Fixes
+
+* small deploy fix ([d70c7c7](https://github.com/dasred/meter-reader/commit/d70c7c71f51a114a7ea9838f39d95f48850b498b))
+
 ## 1.0.0 (2026-12-17)
 
 ### Features
