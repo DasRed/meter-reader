@@ -1,0 +1,8 @@
+## 1.0.0 (2026-12-17)
+
+### Features
+
+* init ([a9a89d8](https://github.com/dasred/meter-reader/commit/a9a89d8ce025513b5b739cb00e1eaff996a7c3f4))
+* init ([f33c125](https://github.com/dasred/meter-reader/commit/f33c125cde75d85fd3998ddc220f220010ce2ecc))
+* init ([155325e](https://github.com/dasred/meter-reader/commit/155325e53ed80d259f284a19e69e8f9a84cd0697))
+* init ([a4181dc](https://github.com/dasred/meter-reader/commit/a4181dce7880f3aff039e9ecd8fd90440b3541f4))
