@@ -12,10 +12,7 @@ html {
 body {
     margin: 0;
     min-height: 100dvh;
-    background-color: var(--bg);
-    /* drawing paper: a fine grid that never competes with the text */
-    background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-    background-size: 32px 32px;
+    background: var(--bg);
     color: var(--text);
     font-family: var(--font-sans);
     font-size: 1rem;
@@ -29,12 +26,20 @@ h3 {
     margin: 0;
     color: var(--text);
     font-weight: 600;
-    letter-spacing: -0.025em;
-    line-height: 1.1;
+    letter-spacing: -0.03em;
+    line-height: 1.08;
 }
 
 h1 {
-    font-size: clamp(1.8rem, 1.2rem + 2vw, 3.2rem);
+    font-size: clamp(2.2rem, 1.2rem + 3vw, 4.2rem);
+    letter-spacing: -0.035em;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 40rem) {
+    h1 {
+        hyphens: auto;
+    }
 }
 
 h2 {
@@ -52,7 +57,8 @@ p {
 
 a {
     color: var(--accent);
-    text-underline-offset: 0.18em;
+    text-decoration-color: var(--accent-line);
+    text-underline-offset: 0.2em;
 }
 
 a:hover {
@@ -65,7 +71,7 @@ a:hover {
 }
 
 ::selection {
-    background: var(--accent-soft);
+    background: color-mix(in srgb, var(--accent-line) 35%, transparent);
     color: var(--text);
 }
 

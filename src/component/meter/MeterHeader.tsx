@@ -3,12 +3,13 @@ import {getTranslations} from 'next-intl/server';
 import Link from 'next/link';
 
 interface MeterHeaderPropsInterface {
+    children?: React.ReactNode;
     current: 'overview' | 'regions' | 'settings';
     meter: MeterInterface;
 }
 
-// name of the meter and its three pages
-export default async function MeterHeader({current, meter}: MeterHeaderPropsInterface): Promise<React.JSX.Element> {
+// name of the meter, actions on the right and its three pages as tabs
+export default async function MeterHeader({children, current, meter}: MeterHeaderPropsInterface): Promise<React.JSX.Element> {
     const t     = await getTranslations('meter');
     const pages = [
         {href: `/meters/${meter.id}`, key: 'overview', label: t('Overview')},
@@ -17,16 +18,19 @@ export default async function MeterHeader({current, meter}: MeterHeaderPropsInte
     ];
 
     return (
-        <div className="page-head">
-            <div>
-                <span className="tile-label">{t('Meter')} · {meter.id}</span>
-                <h1>{meter.name}</h1>
+        <>
+            <div className="page-head">
+                <div>
+                    <span className="eyebrow">{t('Meter')} / {meter.id}</span>
+                    <h1>{meter.name}</h1>
+                </div>
+                {children}
             </div>
-            <nav className="section-nav" aria-label={t('Pages of the meter')}>
+            <nav className="page-tabs" aria-label={t('Pages of the meter')}>
                 {pages.map((page) => (
-                    <Link key={page.key} className={page.key === current ? 'chip is-active' : 'chip'} href={page.href} aria-current={page.key === current ? 'page' : undefined}>{page.label}</Link>
+                    <Link key={page.key} href={page.href} aria-current={page.key === current ? 'page' : undefined}>{page.label}</Link>
                 ))}
             </nav>
-        </div>
+        </>
     );
 }

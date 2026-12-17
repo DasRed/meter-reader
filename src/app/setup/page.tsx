@@ -41,21 +41,26 @@ export default async function SetupPage({searchParams}: PagePropsInterface): Pro
 
     const steps = SetupFormSections.steps().map((step) => ({
         content: step.id === 'welcome' ? (
-            <section className="tile is-compact stack">
-                <h2>{t('Welcome to Meter Reader')}</h2>
-                <p>{t('There are no settings yet; this wizard sets up the basics in a few steps')}</p>
-                <ul className="small muted">
-                    <li>{t('Connection to Home Assistant via MQTT')}</li>
-                    <li>{t('How long pictures and readings are kept')}</li>
-                    <li>{t('Updates of the recognition models')}</li>
-                    <li>{t('Reading on a schedule')}</li>
-                </ul>
-                <p className="small muted">{t('Everything is stored in {file} and can be changed later', {file: runtime.settings.file})}</p>
+            <section className="section">
+                <header className="section-head">
+                    <span className="index">[00]</span>
+                    <h2>{t('Welcome to Meter Reader')}</h2>
+                </header>
+                <div className="section-body">
+                    <p className="lead">{t('There are no settings yet; this wizard sets up the basics in a few steps')}</p>
+                    <ul className="arrow-list">
+                        <li>{t('Connection to Home Assistant via MQTT')}</li>
+                        <li>{t('How long pictures and readings are kept')}</li>
+                        <li>{t('Updates of the recognition models')}</li>
+                        <li>{t('Reading on a schedule')}</li>
+                    </ul>
+                    <p className="small muted">{t('Everything is stored in {file} and can be changed later', {file: runtime.settings.file})}</p>
+                </div>
             </section>
         ) : (
             <>
                 {intros[step.id]}
-                {step.sections.map((section) => <FormSectionView key={section.id} section={section} values={values}/>)}
+                {step.sections.map((section, index) => <FormSectionView key={section.id} index={index + 1} section={section} values={values}/>)}
                 {extras[step.id]}
             </>
         ),
@@ -67,7 +72,7 @@ export default async function SetupPage({searchParams}: PagePropsInterface): Pro
         <>
             <div className="page-head">
                 <div>
-                    <span className="tile-label">Meter Reader</span>
+                    <span className="eyebrow">Meter Reader</span>
                     <h1>{t('Setup')}</h1>
                 </div>
             </div>

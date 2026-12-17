@@ -1,8 +1,11 @@
-.shell {
-    padding-inline: var(--shell-pad);
+/*
+ * App frame: on phones a top bar with brand and tools plus a bottom navigation; from 64rem a sidebar on the left with
+ * the navigation, the meters and the tools at its foot. Pages are a column of numbered sections, not a grid of cards.
+ */
+.app {
+    min-height: 100dvh;
 }
 
-/* app frame: header on top, bottom navigation on small screens */
 .app-header {
     position: sticky;
     top: 0;
@@ -21,32 +24,126 @@
     margin-inline-end: auto;
 }
 
-.app-nav {
-    display: none;
-    gap: 0.25rem;
+.app-tools {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
 }
 
-.app-nav a,
-.bottom-nav a {
-    display: inline-flex;
+.app-nav {
+    display: none;
+}
+
+.app-main {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    min-width: 0;
+    container-type: inline-size;
+    padding: clamp(1.5rem, 4vw, 3.5rem) var(--shell-pad) calc(6rem + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 64rem) {
+    .app {
+        display: grid;
+        grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+    }
+
+    .app-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 2rem;
+        height: 100dvh;
+        padding: 1.6rem 1.4rem;
+        overflow-y: auto;
+        border-right: 1px solid var(--line);
+        border-bottom: 0;
+        background: var(--surface-alt);
+        backdrop-filter: none;
+    }
+
+    .app-header .brand {
+        margin-inline-end: 0;
+    }
+
+    .app-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+        flex: 1;
+    }
+
+    .app-tools {
+        justify-content: space-between;
+        margin-top: auto;
+        padding-top: 1rem;
+        border-top: 1px dashed var(--line-strong);
+    }
+
+    .app-main {
+        padding-bottom: 4rem;
+    }
+}
+
+/* sidebar navigation: mono, an orange slash in front of every entry */
+.app-nav a {
+    display: flex;
     align-items: center;
-    gap: 0.45rem;
-    padding: 0.5rem 0.8rem;
-    border-bottom: 2px solid transparent;
-    color: var(--text-soft);
-    font-size: 0.95rem;
-    font-weight: 500;
+    gap: 0.1rem;
+    padding: 0.45rem 0.6rem;
+    border-inline-start: 2px solid transparent;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
     text-decoration: none;
 }
 
-.app-nav a:hover,
-.bottom-nav a:hover {
-    color: var(--accent);
+.app-nav a::before {
+    content: '/';
+    color: var(--accent-line);
+}
+
+.app-nav a:hover {
+    color: var(--text);
 }
 
 .app-nav a[aria-current=page] {
-    border-bottom-color: var(--accent);
-    color: var(--accent);
+    border-inline-start-color: var(--accent-line);
+    background: var(--accent-soft);
+    color: var(--text);
+}
+
+.app-nav .nav-meters {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    margin: 0.2rem 0 0.8rem 0.8rem;
+    padding-inline-start: 0.6rem;
+    border-inline-start: 1px dashed var(--line-strong);
+}
+
+.app-nav .nav-meters a {
+    flex-wrap: wrap;
+    gap: 0 0.4rem;
+    font-size: 0.8rem;
+}
+
+.app-nav .nav-meters a::before {
+    content: '>';
+}
+
+.app-nav .nav-meters a span:first-of-type {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.app-nav .nav-meters .nav-value {
+    flex-basis: 100%;
+    padding-inline-start: 1.1rem;
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    white-space: nowrap;
 }
 
 .bottom-nav {
@@ -55,161 +152,126 @@
     bottom: 0;
     z-index: 20;
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     padding: 0.35rem 0.4rem calc(0.35rem + env(safe-area-inset-bottom));
     border-top: 1px solid var(--line);
-    background: color-mix(in srgb, var(--surface) 94%, transparent);
-    backdrop-filter: blur(12px);
-}
-
-.bottom-nav.is-four {
-    grid-template-columns: repeat(4, 1fr);
+    background: var(--surface-deep);
 }
 
 .bottom-nav a {
+    display: flex;
     flex-direction: column;
+    align-items: center;
     gap: 0.1rem;
     padding: 0.35rem 0.2rem;
-    border-radius: var(--radius-small);
-    font-size: 0.7rem;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
     text-align: center;
+    text-decoration: none;
 }
 
 .bottom-nav a[aria-current=page] {
     color: var(--accent);
+    box-shadow: inset 0 2px 0 var(--accent-line);
 }
 
-.app-main {
-    display: flex;
-    flex-direction: column;
-    gap: clamp(1.5rem, 3vw, 2.5rem);
-    padding: clamp(1.2rem, 3vw, 2.2rem) var(--shell-pad) calc(6rem + env(safe-area-inset-bottom));
+@media (min-width: 64rem) {
+    .bottom-nav {
+        display: none;
+    }
 }
 
+/* page head: eyebrow, large title, actions on the right; a line separates it from the first section */
 .page-head {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
     justify-content: space-between;
-    gap: 1rem;
+    gap: 1rem 2rem;
+    padding-bottom: clamp(1.5rem, 3vw, 2.5rem);
 }
 
-.page-head > div {
+.page-head > div:first-child {
     display: flex;
     flex-direction: column;
-    gap: 0.4rem;
+    gap: 0.6rem;
+    min-width: 0;
 }
 
-/* a dimension line with arrow heads under the title of a sheet */
-.page-head::after {
-    flex-basis: 100%;
-    height: 9px;
-    content: '';
-    background:
-        linear-gradient(var(--accent), var(--accent)) center / calc(100% - 2px) 1px no-repeat,
-        linear-gradient(var(--accent), var(--accent)) left / 1px 100% no-repeat,
-        linear-gradient(var(--accent), var(--accent)) right / 1px 100% no-repeat;
-    opacity: 0.55;
-}
-
-.app-footer {
+.page-tabs {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem 1.2rem;
-    padding: 1.5rem var(--shell-pad) calc(6rem + env(safe-area-inset-bottom));
+    gap: 0 1.4rem;
+    border-bottom: 1px solid var(--line);
+}
+
+.page-tabs a {
+    margin-bottom: -1px;
+    padding: 0.6rem 0;
+    border-bottom: 2px solid transparent;
     color: var(--text-muted);
+    font-family: var(--font-mono);
     font-size: 0.85rem;
+    text-decoration: none;
 }
 
-.app-footer a {
-    color: var(--text-muted);
+.page-tabs a::before {
+    content: '/';
+    color: var(--accent-line);
 }
 
-@media (min-width: 64rem) {
-    .app-nav {
-        display: flex;
-    }
-
-    .bottom-nav,
-    .app-header .app-settings-link {
-        display: none;
-    }
-
-    .app-main,
-    .app-footer {
-        padding-bottom: 2.5rem;
-    }
+.page-tabs a:hover {
+    color: var(--text);
 }
 
-/* the drawing set: sheets on a grid of 2 columns, 4 from 48rem, 6 from 80rem */
-.plan {
+.page-tabs a[aria-current=page] {
+    border-bottom-color: var(--accent-line);
+    color: var(--text);
+}
+
+/* sections: on wide screens the head is a column on the left, the content on the right */
+.section {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-flow: dense;
-    gap: var(--gap);
+    gap: 1.2rem;
+    padding-block: clamp(1.6rem, 3vw, 2.6rem);
+    border-top: 1px solid var(--line);
+    scroll-margin-top: calc(var(--header-height) + 1rem);
 }
 
-@media (min-width: 48rem) {
-    .plan {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
+.section-head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    min-width: 0;
 }
 
-@media (min-width: 80rem) {
-    .plan {
-        grid-template-columns: repeat(6, minmax(0, 1fr));
-    }
+.section-head h2 {
+    font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.6rem);
 }
 
-.span-2 {
-    grid-column: span 2;
+.section-head p {
+    color: var(--text-muted);
+    font-size: 0.9rem;
 }
 
-.span-full {
-    grid-column: 1 / -1;
+.section-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    min-width: 0;
 }
 
-.row-2 {
-    grid-row: span 2;
-}
-
-@media (min-width: 48rem) {
-    .md-span-1 {
-        grid-column: span 1;
+@container (min-width: 56rem) {
+    .section:not(.is-wide) {
+        grid-template-columns: minmax(12rem, 17rem) minmax(0, 1fr);
+        gap: 2.5rem;
     }
 
-    .md-span-2 {
-        grid-column: span 2;
-    }
-
-    .md-span-3 {
-        grid-column: span 3;
-    }
-
-    .md-span-4 {
-        grid-column: span 4;
-    }
-}
-
-@media (min-width: 80rem) {
-    .xl-span-1 {
-        grid-column: span 1;
-    }
-
-    .xl-span-2 {
-        grid-column: span 2;
-    }
-
-    .xl-span-3 {
-        grid-column: span 3;
-    }
-
-    .xl-span-4 {
-        grid-column: span 4;
-    }
-
-    .xl-span-6 {
-        grid-column: span 6;
+    .section:not(.is-wide) .section-head {
+        position: sticky;
+        top: 1.5rem;
+        align-self: start;
     }
 }
 
@@ -224,10 +286,4 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 0.6rem;
-}
-
-@media (min-width: 80rem) {
-    .xl-row-2 {
-        grid-row: span 2;
-    }
 }

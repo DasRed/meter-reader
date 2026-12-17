@@ -8,6 +8,7 @@ import ReadingPicture from '@/component/meter/ReadingPicture';
 import StatusBadge from '@/component/meter/StatusBadge';
 import ConfirmButton from '@/component/ui/ConfirmButton';
 import Notice from '@/component/ui/Notice';
+import Section from '@/component/ui/Section';
 import SubmitButton from '@/component/ui/SubmitButton';
 import getRuntime from '@/lib/getRuntime';
 import JPEGSize from '@/service/ui/JPEGSize';
@@ -63,114 +64,107 @@ export default async function MeterPage({params, searchParams}: PagePropsInterfa
 
     return (
         <>
-            <MeterHeader current="overview" meter={meter}/>
-            <Notice error={error} saved={saved}/>
-            <div className="plan">
-                <section className="tile is-dark span-2 md-span-2 xl-span-2">
-                    <span className="tile-label">{t('Current value')}</span>
-                    <span className="tile-number meter-value">{ValueFormat.format(state?.value ?? null, decimals, locale)} <small>{meter.homeAssistant.unit}</small></span>
-                    <span className="small">{state === null ? t('No accepted value yet') : t('Accepted {time}', {time: dateTime(state.time)})}</span>
-                </section>
-                <section className="tile span-2 md-span-2 xl-span-2">
-                    <span className="tile-label">{t('Last reading')}</span>
-                    <StatusBadge status={latest?.status ?? null}/>
-                    {latest === null ? null : (
-                        <>
-                            <span className="meter-value">{latest.text ?? '–'}</span>
-                            <span className="small muted">{dateTime(latest.time)} · {Math.round(latest.durationMs)} ms</span>
-                            <span className="small"><ReadingError error={latest.error} values={latest.errorValues}/></span>
-                        </>
-                    )}
-                    <span className="small muted">{schedule}</span>
-                </section>
-                <section className="tile span-2 md-span-4 xl-span-2 stack">
-                    <form action={readMeterNow}>
-                        <input type="hidden" name="meterId" value={id}/>
-                        <SubmitButton><IconCamera size={18} stroke={1.75} aria-hidden="true"/>{t('Read now')}</SubmitButton>
-                    </form>
-                    <form id="value" action={setMeterValue} className="stack" style={{gap: '0.4rem'}}>
-                        <input type="hidden" name="meterId" value={id}/>
-                        <label className="field-label" htmlFor="meter-value">{t('Set value by hand')}</label>
-                        <div className="cluster" style={{flexWrap: 'nowrap'}}>
-                            <input id="meter-value" className="input" name="value" inputMode="decimal" placeholder={state === null ? '793.106' : state.value.toFixed(decimals)}/>
-                            <SubmitButton className="button">{t('Set')}</SubmitButton>
-                        </div>
-                        <span className="field-hint">{t('Becomes the base for the plausibility check, for example after installing')}</span>
-                    </form>
-                </section>
-                <section className="tile is-compact span-full xl-span-4">
-                    <span className="tile-label">{shown === null ? t('Picture') : t('Picture of {time}', {time: dateTime(shown.time)})}</span>
-                    {shown !== null && processed !== null && size !== null ? (
+            <MeterHeader current="overview" meter={meter}>
+                <form action={readMeterNow}>
+                    <input type="hidden" name="meterId" value={id}/>
+                    <SubmitButton><IconCamera size={18} stroke={1.75} aria-hidden="true"/>{t('Read now')}</SubmitButton>
+                </form>
+            </MeterHeader>
+            <div className="meter-hero">
+                <Notice error={error} saved={saved}/>
+                <div className="readout">
+                    <span className="readout-value">{ValueFormat.format(state?.value ?? null, decimals, locale)}</span>
+                    <span className="readout-unit">{meter.homeAssistant.unit}</span>
+                    <span className="readout-note">{state === null ? t('No accepted value yet') : t('Accepted {time}', {time: dateTime(state.time)})}</span>
+                </div>
+                <dl className="stats">
+                    <div>
+                        <dt>{t('Last reading')}</dt>
+                        <dd><StatusBadge status={latest?.status ?? null}/></dd>
+                        {latest === null ? null : <span className="small muted mono">{latest.text ?? '–'} · {dateTime(latest.time)} · {Math.round(latest.durationMs)} ms</span>}
+                        {latest === null ? null : <span className="small"><ReadingError error={latest.error} values={latest.errorValues}/></span>}
+                    </div>
+                    <div>
+                        <dt>{t('Schedule')}</dt>
+                        <dd className="small">{schedule}</dd>
+                    </div>
+                </dl>
+            </div>
+            <Section index={1} title={t('Picture')} description={shown === null ? undefined : t('Picture of {time}', {time: dateTime(shown.time)})}>
+                {shown !== null && processed !== null && size !== null ? (
+                    <div className="frame">
                         <ReadingPicture alt={t('Processed picture')} src={`/api/meters/${id}/readings/${shown.image}/processed`} width={size.width} height={size.height} regions={meter.recognition.regions} results={shown.regions}/>
-                    ) : <p className="muted">{t('No picture stored yet')}</p>}
+                    </div>
+                ) : <p className="muted">{t('No picture stored yet')}</p>}
+                <div className="digits" aria-label={t('Positions')}>
+                    {(shown?.regions ?? []).map((region, index) => (
+                        <div key={region.regionId} className={region.value === null ? 'digit is-unreadable' : 'digit'} title={meter.recognition.regions[index]?.name}>
+                            <strong>{region.digit ?? 'N'}</strong>
+                            <span>{region.value === null ? '–' : region.value.toFixed(1)}</span>
+                            <span>{region.confidence === null ? '' : `${Math.round(region.confidence * 100)} %`}</span>
+                        </div>
+                    ))}
+                </div>
+                <div className="cluster small">
+                    {shown?.alignment === null || shown === undefined || shown === null ? null : (
+                        <span className="meta">{t('Alignment: {x} / {y} px, {angle}°', {angle: shown.alignment.angle.toFixed(2), x: shown.alignment.shiftX.toFixed(1), y: shown.alignment.shiftY.toFixed(1)})}</span>
+                    )}
                     {shown?.image === null || shown === null ? null : (
-                        <div className="cluster small">
+                        <>
                             <a href={`/api/meters/${id}/readings/${shown.image}/raw`} target="_blank" rel="noreferrer">{t('Camera picture')}</a>
                             <a href={`/api/meters/${id}/readings/${shown.image}/processed`} target="_blank" rel="noreferrer">{t('Processed picture')}</a>
-                        </div>
+                        </>
                     )}
-                </section>
-                <section className="tile is-compact span-full xl-span-2">
-                    <span className="tile-label">{t('Positions')}</span>
-                    <div className="digits">
-                        {(shown?.regions ?? []).map((region, index) => (
-                            <div key={region.regionId} className={region.value === null ? 'digit is-unreadable' : 'digit'} title={meter.recognition.regions[index]?.name}>
-                                <strong>{region.digit ?? 'N'}</strong>
-                                <span>{region.value === null ? '–' : region.value.toFixed(1)}</span>
-                                <span>{region.confidence === null ? '' : `${Math.round(region.confidence * 100)} %`}</span>
-                            </div>
-                        ))}
-                    </div>
-                    {shown?.alignment === null || shown === undefined || shown === null ? null : (
-                        <span className="small muted">{t('Alignment: {x} / {y} px, {angle}°', {angle: shown.alignment.angle.toFixed(2), x: shown.alignment.shiftX.toFixed(1), y: shown.alignment.shiftY.toFixed(1)})}</span>
-                    )}
-                </section>
-                <section className="tile is-compact span-full">
-                    <span className="tile-label">{t('Last 7 days')}</span>
-                    {series.length < 2 ? <p className="muted">{t('Not enough values yet')}</p> : <HistoryChart decimals={decimals} label={t('Last 7 days')} locale={locale} points={series}/>}
-                </section>
-                <section className="tile is-compact span-full">
-                    <span className="tile-label">{t('Readings')}</span>
-                    <div className="table-wrap">
-                        <table className="table">
-                            <thead>
-                                <tr>
-                                    <th>{t('Time')}</th>
-                                    <th>{t('Status')}</th>
-                                    <th>{t('Read')}</th>
-                                    <th>{t('Value')}</th>
-                                    <th>{t('Per minute')}</th>
-                                    <th>{t('Note')}</th>
-                                    <th>{t('Picture')}</th>
+                </div>
+            </Section>
+            <Section index={2} title={t('Last 7 days')}>
+                {series.length < 2 ? <p className="muted">{t('Not enough values yet')}</p> : <HistoryChart decimals={decimals} label={t('Last 7 days')} locale={locale} points={series}/>}
+            </Section>
+            <Section index={3} title={t('Readings')} wide>
+                <div className="table-wrap">
+                    <table className="table">
+                        <thead>
+                            <tr>
+                                <th>{t('Time')}</th>
+                                <th>{t('Status')}</th>
+                                <th>{t('Read')}</th>
+                                <th>{t('Value')}</th>
+                                <th>{t('Per minute')}</th>
+                                <th>{t('Note')}</th>
+                                <th>{t('Picture')}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {readings.map((entry) => (
+                                <tr key={entry.id}>
+                                    <td className="mono small">{dateTime(entry.time)}</td>
+                                    <td><StatusBadge status={entry.status}/></td>
+                                    <td className="mono">{entry.text ?? '–'}</td>
+                                    <td className="mono">{ValueFormat.format(entry.value, decimals, locale)}</td>
+                                    <td className="mono small">{entry.rate === null ? '–' : entry.rate.toFixed(4)}</td>
+                                    <td className="small"><ReadingError error={entry.error} values={entry.errorValues}/></td>
+                                    <td>{entry.image === null ? null : <Link className="small" href={`/meters/${id}?reading=${entry.id}`}>{t('Show')}</Link>}</td>
                                 </tr>
-                            </thead>
-                            <tbody>
-                                {readings.map((entry) => (
-                                    <tr key={entry.id}>
-                                        <td className="mono small">{dateTime(entry.time)}</td>
-                                        <td><StatusBadge status={entry.status}/></td>
-                                        <td className="mono">{entry.text ?? '–'}</td>
-                                        <td className="mono">{ValueFormat.format(entry.value, decimals, locale)}</td>
-                                        <td className="mono small">{entry.rate === null ? '–' : entry.rate.toFixed(4)}</td>
-                                        <td className="small"><ReadingError error={entry.error} values={entry.errorValues}/></td>
-                                        <td>{entry.image === null ? null : <Link className="small" href={`/meters/${id}?reading=${entry.id}`}>{t('Show')}</Link>}</td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                </section>
-                <section className="tile is-compact span-full">
-                    <span className="tile-label">{t('Danger zone')}</span>
-                    <form action={deleteMeter} className="cluster">
-                        <input type="hidden" name="meterId" value={id}/>
-                        <ConfirmButton className="button is-danger" question={t('Delete the meter with all readings and pictures?')}>
-                            <IconTrash size={18} stroke={1.75} aria-hidden="true"/>{t('Delete meter')}
-                        </ConfirmButton>
-                        <span className="small muted">{t('The entities in Home Assistant are removed as well')}</span>
-                    </form>
-                </section>
-            </div>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            </Section>
+            <Section index={4} title={t('Set value by hand')} description={t('Becomes the base for the plausibility check, for example after installing')}>
+                <form id="value" action={setMeterValue} className="cluster" style={{flexWrap: 'nowrap', maxWidth: '32rem'}}>
+                    <input type="hidden" name="meterId" value={id}/>
+                    <input id="meter-value" className="input" name="value" inputMode="decimal" aria-label={t('Set value by hand')} placeholder={state === null ? '793.106' : state.value.toFixed(decimals)}/>
+                    <SubmitButton className="button">{t('Set')}</SubmitButton>
+                </form>
+            </Section>
+            <Section index={5} title={t('Danger zone')} description={t('The entities in Home Assistant are removed as well')}>
+                <form action={deleteMeter}>
+                    <input type="hidden" name="meterId" value={id}/>
+                    <ConfirmButton className="button is-danger" question={t('Delete the meter with all readings and pictures?')}>
+                        <IconTrash size={18} stroke={1.75} aria-hidden="true"/>{t('Delete meter')}
+                    </ConfirmButton>
+                </form>
+            </Section>
         </>
     );
 }

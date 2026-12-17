@@ -1,8 +1,9 @@
 import StatusBadge from '@/component/meter/StatusBadge';
 import Notice from '@/component/ui/Notice';
+import Section from '@/component/ui/Section';
 import getRuntime from '@/lib/getRuntime';
 import ValueFormat from '@/service/ui/ValueFormat';
-import {IconArrowUpRight, IconBrain, IconPlus, IconWifi} from '@tabler/icons-react';
+import {IconArrowRight, IconPlus} from '@tabler/icons-react';
 import type {Metadata} from 'next';
 import {getFormatter, getLocale, getTranslations} from 'next-intl/server';
 import Link from 'next/link';
@@ -40,55 +41,63 @@ export default async function DashboardPage({searchParams}: PagePropsInterface):
         <>
             <div className="page-head">
                 <div>
-                    <span className="tile-label">Meter Reader {runtime.version}</span>
+                    <span className="eyebrow">Meter Reader {runtime.version}</span>
                     <h1>{t('Meters')}</h1>
                 </div>
                 <Link className="button is-primary" href="/meters/new"><IconPlus size={18} stroke={2} aria-hidden="true"/>{t('Add meter')}</Link>
             </div>
             <Notice error={error} saved={saved}/>
-            <div className="plan">
-                {settings.meters.map((meter) => {
-                    const state   = runtime.history.getState(meter.id);
-                    const last    = runtime.history.getReadings(meter.id, 1)[0] ?? null;
-                    const planned = runtime.scheduler.status(meter.id);
+            {settings.meters.length === 0 ? (
+                <div className="empty">
+                    <span className="index">[00]</span>
+                    <h2>{t('Add your first meter')}</h2>
+                    <p className="muted">{t('Enter the snapshot URL of the camera, then draw the regions of the digits on the picture')}</p>
+                    <Link className="button is-primary" href="/meters/new">{t('Start')}<IconArrowRight size={18} stroke={2} aria-hidden="true"/></Link>
+                </div>
+            ) : (
+                <ul className="meter-list">
+                    {settings.meters.map((meter, index) => {
+                        const state   = runtime.history.getState(meter.id);
+                        const last    = runtime.history.getReadings(meter.id, 1)[0] ?? null;
+                        const planned = runtime.scheduler.status(meter.id);
 
-                    return (
-                        <Link key={meter.id} className="tile span-2 md-span-2 xl-span-2" href={`/meters/${meter.id}`}>
-                            <IconArrowUpRight className="tile-corner" size={20} stroke={2} aria-hidden="true"/>
-                            <span className="tile-label">{meter.name}</span>
-                            <StatusBadge status={last?.status ?? null}/>
-                            <span className="tile-number meter-value">
-                                {ValueFormat.format(state?.value ?? null, meter.homeAssistant.precision, locale)} <small>{meter.homeAssistant.unit}</small>
-                            </span>
-                            <span className="small muted">
-                                {last === null ? t('No reading yet') : t('Last reading {time}', {time: format.relativeTime(new Date(last.time), new Date())})}
-                                {meter.enabled === false ? ` · ${t('off')}` : ''}
-                                {planned.nextRun === null ? '' : ` · ${t('next {time}', {time: format.relativeTime(new Date(planned.nextRun), new Date())})}`}
-                            </span>
-                        </Link>
-                    );
-                })}
-                {settings.meters.length === 0 ? (
-                    <Link className="tile is-signal span-2 md-span-4 xl-span-4" href="/meters/new">
-                        <IconArrowUpRight className="tile-corner" size={20} stroke={2} aria-hidden="true"/>
-                        <span className="tile-label">{t('Start')}</span>
-                        <h2>{t('Add your first meter')}</h2>
-                        <p>{t('Enter the snapshot URL of the camera, then draw the regions of the digits on the picture')}</p>
-                    </Link>
-                ) : null}
-                <Link className={mqtt.connected ? 'tile is-dark span-2 md-span-2 xl-span-1' : 'tile span-2 md-span-2 xl-span-1'} href="/mqtt">
-                    <IconWifi size={22} stroke={1.75} aria-hidden="true"/>
-                    <span className="tile-label">{t('Home Assistant')}</span>
-                    <h3>{mqttText}</h3>
-                    <span className="small muted">{mqtt.error ?? mqtt.url}</span>
-                </Link>
-                <Link className="tile span-2 md-span-2 xl-span-1" href="/models">
-                    <IconBrain size={22} stroke={1.75} aria-hidden="true"/>
-                    <span className="tile-label">{t('Models')}</span>
-                    <h3>{modelText}</h3>
-                    <span className="small muted">{t('AI-on-the-edge models')}</span>
-                </Link>
-            </div>
+                        return (
+                            <li key={meter.id}>
+                                <Link className="meter-row" href={`/meters/${meter.id}`}>
+                                    <span className="index">[{String(index + 1).padStart(2, '0')}]</span>
+                                    <span className="meter-row-name">{meter.name}<StatusBadge status={last?.status ?? null}/></span>
+                                    <span className="meter-row-value">{ValueFormat.format(state?.value ?? null, meter.homeAssistant.precision, locale)} <small>{meter.homeAssistant.unit}</small></span>
+                                    <span className="meter-row-meta">
+                                        {last === null ? t('No reading yet') : t('Last reading {time}', {time: format.relativeTime(new Date(last.time), new Date())})}
+                                        {meter.enabled === false ? ` · ${t('off')}` : ''}
+                                        {planned.nextRun === null ? '' : ` · ${t('next {time}', {time: format.relativeTime(new Date(planned.nextRun), new Date())})}`}
+                                    </span>
+                                    <IconArrowRight className="meter-row-arrow" size={22} stroke={1.75} aria-hidden="true"/>
+                                </Link>
+                            </li>
+                        );
+                    })}
+                </ul>
+            )}
+            <Section index={settings.meters.length + 1} title={t('Status')}>
+                <dl className="stats">
+                    <div>
+                        <dt>{t('Home Assistant')}</dt>
+                        <dd><Link href="/mqtt">{mqttText}</Link></dd>
+                        <span className="small muted mono">{mqtt.error ?? (mqtt.url === '' ? '–' : mqtt.url)}</span>
+                    </div>
+                    <div>
+                        <dt>{t('Models')}</dt>
+                        <dd><Link href="/models">{modelText}</Link></dd>
+                        <span className="small muted">{t('AI-on-the-edge models')}</span>
+                    </div>
+                    <div>
+                        <dt>{t('Schedule')}</dt>
+                        <dd><Link href="/system">{settings.general.schedulerEnabled ? t('on') : t('off')}</Link></dd>
+                        <span className="small muted">{settings.general.schedulerEnabled ? t('Meters are read on their interval') : t('Readings only on request')}</span>
+                    </div>
+                </dl>
+            </Section>
         </>
     );
 }

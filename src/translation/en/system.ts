@@ -8,6 +8,7 @@ export default {
     off:               'off',
     on:                'on',
     'on, user {user}': 'on, user {user}',
+    Overview:          'Overview',
     Save:              'Save',
     Schedule:          'Schedule',
     'Settings file':   'Settings file',

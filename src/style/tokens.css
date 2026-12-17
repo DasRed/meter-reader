@@ -1,68 +1,64 @@
 /*
- * Blueprint styleguide: drawing paper with a fine grid, deep blue blueprint sheets, ultramarine for actions and pencil
- * yellow only on blue. Light is the drawing paper, dark is the blueprint itself.
+ * Graphite styleguide: anthracite ground, frames with orange corner marks instead of filled cards, mono labels with
+ * counters in brackets, navigation with a slash. Orange draws lines (accent-line), a lighter orange is the text
+ * accent. Dark is the home of the style; light is warm paper with the same lines.
  */
 :root {
-    --bg: #f3f6fb;
-    --surface: #ffffff;
-    --surface-2: #e6edf8;
-    --text: #0d1b36;
-    --text-soft: #2c3d5f;
-    --text-muted: #5d6d8c;
-    --line: #c9d5ea;
-    --grid: rgb(201 213 234 / 0.55);
-    --accent: #1d4ed8;
-    --accent-strong: #1e3fae;
-    --accent-soft: #dbe6ff;
+    --bg: #f2f1ef;
+    --surface: #e9e7e4;
+    --surface-alt: #e4e2de;
+    --surface-deep: #dbd8d4;
+    --text: #262525;
+    --text-soft: #3d3b3b;
+    --text-muted: #5f5b58;
+    --line: rgb(38 37 37 / 0.16);
+    --line-strong: rgb(38 37 37 / 0.34);
+    --accent: #b35100;
+    --accent-strong: #8f4100;
+    --accent-soft: rgb(236 109 1 / 0.12);
     --accent-ink: #ffffff;
-    --tile-dark: #0b2c6b;
-    --tile-dark-2: #0e3a8a;
-    --tile-dark-line: rgb(173 204 255 / 0.18);
-    --tile-dark-text: #e8f0ff;
-    --tile-dark-muted: #a9c3f2;
-    --signal: #f5b700;
-    --signal-ink: #0b2c6b;
+    --accent-fill: #ec6d01;
+    --accent-line: #ec6d01;
+    --signal: #0e7490;
     --success: #15803d;
-    --success-soft: #dcfce7;
+    --success-soft: rgb(21 128 61 / 0.12);
     --danger: #b91c1c;
-    --danger-soft: #fee2e2;
+    --danger-soft: rgb(185 28 28 / 0.1);
     --warning: #92400e;
-    --warning-soft: #fef3c7;
+    --warning-soft: rgb(217 119 6 / 0.14);
     --shadow: none;
-    --radius: 0.25rem;
-    --radius-small: 0.2rem;
-    --shell-pad: clamp(1rem, 3vw, 2.5rem);
+    --radius: 0;
+    --radius-small: 0;
+    --shell-pad: clamp(1.25rem, 4vw, 4rem);
     --gap: 1rem;
-    --header-height: 4rem;
-    --font-sans: 'IBM Plex Sans Variable', ui-sans-serif, system-ui, sans-serif;
-    --font-mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+    --header-height: 3.75rem;
+    --sidebar-width: 16.5rem;
+    --font-sans: 'Space Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono Variable', ui-monospace, Menlo, monospace;
     color-scheme: light;
 }
 
 [data-theme=dark] {
-    --bg: #0a2558;
-    --surface: #0c2e6e;
-    --surface-2: #12397f;
-    --text: #e8f0ff;
-    --text-soft: #c9d9f7;
-    --text-muted: #a9c3f2;
-    --line: #2b4f93;
-    --grid: rgb(173 204 255 / 0.1);
-    --accent: #9cbcff;
-    --accent-strong: #c4d7ff;
-    --accent-soft: #173f8c;
-    --accent-ink: #0b2c6b;
-    --tile-dark: #f3f6fb;
-    --tile-dark-2: #ffffff;
-    --tile-dark-line: rgb(29 78 216 / 0.1);
-    --tile-dark-text: #0d1b36;
-    --tile-dark-muted: #5d6d8c;
-    --signal-ink: #0b2c6b;
+    --bg: #393838;
+    --surface: #333232;
+    --surface-alt: #2f2e2e;
+    --surface-deep: #262525;
+    --text: #f5f3f1;
+    --text-soft: #dcd7d3;
+    --text-muted: #c9c4c0;
+    --line: rgb(245 243 241 / 0.16);
+    --line-strong: rgb(245 243 241 / 0.32);
+    --accent: #f79a4d;
+    --accent-strong: #ffb070;
+    --accent-soft: rgb(236 109 1 / 0.16);
+    --accent-ink: #262525;
+    --accent-fill: #f79a4d;
+    --signal: #22d3ee;
     --success: #4ade80;
-    --success-soft: #0f3a2a;
+    --success-soft: rgb(74 222 128 / 0.12);
     --danger: #fca5a5;
-    --danger-soft: #4a1b2a;
-    --warning: #f5b700;
-    --warning-soft: #3a3315;
+    --danger-soft: rgb(248 113 113 / 0.14);
+    --warning: #fcd34d;
+    --warning-soft: rgb(252 211 77 / 0.12);
     color-scheme: dark;
 }

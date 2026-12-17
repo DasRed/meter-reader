@@ -45,7 +45,7 @@ export default async function MeterRegionsPage({params, searchParams}: PageProps
             <MeterHeader current="regions" meter={meter}/>
             <Notice error={error} saved={saved}/>
             {meter.source.url === '' ? <div className="notice is-warning">{t('Enter the snapshot URL in the settings first')}</div> : null}
-            <p className="muted small" style={{maxWidth: '60rem'}}>
+            <p className="muted small" style={{maxWidth: '60rem', paddingBlock: '1.5rem'}}>
                 {t('Turn the picture until the digits stand upright, then draw one box per digit roll from the most to the least significant one; boxes fit best when the digit fills them with a small margin')}.
                 {' '}
                 {t('References are small, sharp marks next to the digits; with them every picture is aligned before reading')}.

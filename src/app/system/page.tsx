@@ -1,6 +1,7 @@
 import saveSettingsSections from '@/action/saveSettingsSections';
 import FormSectionView from '@/component/form/FormSectionView';
 import Notice from '@/component/ui/Notice';
+import Section from '@/component/ui/Section';
 import SubmitButton from '@/component/ui/SubmitButton';
 import LogLevelEnum from '@/enum/LogLevelEnum';
 import getRuntime from '@/lib/getRuntime';
@@ -45,13 +46,13 @@ export default async function SystemPage({searchParams}: PagePropsInterface): Pr
         <>
             <div className="page-head">
                 <div>
-                    <span className="tile-label">Meter Reader</span>
+                    <span className="eyebrow">Meter Reader</span>
                     <h1>{t('System')}</h1>
                 </div>
             </div>
             <Notice error={error} saved={saved}/>
-            <section className="tile is-compact">
-                <dl className="facts is-table">
+            <Section index={1} title={t('Overview')}>
+                <dl className="facts">
                     {facts.map((fact) => (
                         <div key={fact.label} style={{display: 'contents'}}>
                             <dt>{fact.label}</dt>
@@ -59,16 +60,15 @@ export default async function SystemPage({searchParams}: PagePropsInterface): Pr
                         </div>
                     ))}
                 </dl>
-            </section>
+            </Section>
             <form action={saveSettingsSections} className="form">
                 <input type="hidden" name="form" value="general"/>
-                {SettingsFormSections.general().map((section) => <FormSectionView key={section.id} section={section} values={settings}/>)}
+                {SettingsFormSections.general().map((section, index) => <FormSectionView key={section.id} index={index + 2} section={section} values={settings}/>)}
                 <div className="form-actions">
                     <SubmitButton>{t('Save')}</SubmitButton>
                 </div>
             </form>
-            <section className="tile is-compact">
-                <span className="tile-label">{t('Log')}</span>
+            <Section index={SettingsFormSections.general().length + 2} title={t('Log')}>
                 <pre className="log">
                     {entries.length === 0 ? t('No entries yet') : entries.map((entry, index) => (
                         <span key={`${entry.time}-${index}`} className={LEVELS[entry.level]}>
@@ -76,7 +76,7 @@ export default async function SystemPage({searchParams}: PagePropsInterface): Pr
                         </span>
                     ))}
                 </pre>
-            </section>
+            </Section>
         </>
     );
 }

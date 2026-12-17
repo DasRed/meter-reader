@@ -35,11 +35,11 @@ export default async function MeterSettingsPage({params, searchParams}: PageProp
             <MeterHeader current="settings" meter={meter}/>
             <Notice error={error} saved={saved}/>
             <nav className="section-nav" aria-label={t('Sections')}>
-                {sections.map((section) => <a key={section.id} className="chip" href={`#${section.id}`}>{field.has(section.title) ? field(section.title) : section.title}</a>)}
+                {sections.map((section, index) => <a key={section.id} href={`#${section.id}`}><span className="index">[{String(index + 1).padStart(2, '0')}]</span> {field.has(section.title) ? field(section.title) : section.title}</a>)}
             </nav>
             <form action={saveMeterSettings} className="form">
                 <input type="hidden" name="meterId" value={meter.id}/>
-                {sections.map((section) => <FormSectionView key={section.id} section={section} values={meter}/>)}
+                {sections.map((section, index) => <FormSectionView key={section.id} index={index + 1} section={section} values={meter}/>)}
                 <div className="form-actions">
                     <SubmitButton>{t('Save settings')}</SubmitButton>
                     <span className="small muted">{t('The schedule and Home Assistant pick up the changes right away')}</span>

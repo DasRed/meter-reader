@@ -95,7 +95,7 @@ export default function RegionEditor({initial}: RegionEditorPropsInterface): Rea
 
     return (
         <div className="editor">
-            <section className="tile is-compact stack">
+            <section className="editor-work">
                 <div className="cluster">
                     {drawButton(EditorBoxKindEnum.DIGIT, t('Draw digit'))}
                     {drawButton(EditorBoxKindEnum.ANALOG, t('Draw pointer'))}
@@ -103,7 +103,7 @@ export default function RegionEditor({initial}: RegionEditorPropsInterface): Rea
                     <span className="small muted">{drawing === null ? t('Drag boxes to move them, the corner to resize') : t('Drag on the picture to draw')}</span>
                 </div>
                 {preview === null || preview.image === '' ? (
-                    <div className="tile is-dots" style={{minHeight: '18rem', justifyContent: 'center', alignItems: 'center'}}>
+                    <div className="frame editor-empty">
                         {busy ? <IconLoader2 className="spin" size={28} aria-label={t('Loading')}/> : <p className="muted">{preview?.errorValues.message ?? t('No picture')}</p>}
                     </div>
                 ) : (
@@ -126,15 +126,15 @@ export default function RegionEditor({initial}: RegionEditorPropsInterface): Rea
                     />
                 )}
                 <div className="cluster">
-                    <span className="tile-label">{t('Result')}</span>
+                    <span className="eyebrow">{t('Result')}</span>
                     <strong className="meter-value" style={{fontSize: '1.6rem'}}>{preview?.text ?? '–'}</strong>
                     {preview?.error === null || preview?.error === undefined ? null : <span className="small" style={{color: 'var(--danger)'}}>{readingText.has(preview.error) ? readingText(preview.error, preview.errorValues) : preview.error}</span>}
                     {preview === null ? null : <span className="small muted">{Math.round(preview.durationMs)} ms</span>}
                     {preview?.alignment === null || preview === null ? null : <span className="small muted">{t('Shift {x} / {y} px, {angle}°', {angle: preview.alignment.angle.toFixed(2), x: preview.alignment.shiftX.toFixed(1), y: preview.alignment.shiftY.toFixed(1)})}</span>}
                 </div>
             </section>
-            <aside className="stack">
-                <section className="tile is-compact stack">
+            <aside className="inspector">
+                <section className="inspector-group">
                     <div className="cluster">
                         <button type="button" className="button is-primary" onClick={() => void save()} disabled={busy}>
                             <IconDeviceFloppy size={18}/>{t('Save')}
@@ -147,8 +147,8 @@ export default function RegionEditor({initial}: RegionEditorPropsInterface): Rea
                     {dirty ? <span className="small muted">{t('Unsaved changes')}</span> : null}
                     {message === null ? null : <div className={message.error ? 'notice is-error' : 'notice is-success'} role="status">{message.text}</div>}
                 </section>
-                <section className="tile is-compact stack">
-                    <span className="tile-label">{t('Orientation')}</span>
+                <section className="inspector-group">
+                    <span className="eyebrow">{t('Orientation')}</span>
                     <div className="cluster">
                         <label className="field" style={{flex: 1}}>
                             <span className="field-hint">{t('Rotation')}</span>
@@ -171,8 +171,8 @@ export default function RegionEditor({initial}: RegionEditorPropsInterface): Rea
                         <label className="check"><input type="checkbox" checked={layout.mirrorVertical} onChange={(event) => change({...layout, mirrorVertical: event.target.checked})}/><span className="small">{t('Mirror vertically')}</span></label>
                     </div>
                 </section>
-                <section className="tile is-compact stack">
-                    <span className="tile-label">{t('Regions')}</span>
+                <section className="inspector-group">
+                    <span className="eyebrow">{t('Regions')}</span>
                     <div className="cluster">
                         <button type="button" className="button is-small" onClick={() => change(LayoutEditor.sortLeftToRight(layout))}>{t('Sort left to right')}</button>
                         {selected === null ? null : <button type="button" className="button is-small" onClick={() => change(LayoutEditor.sameSize(layout, selected))}>{t('Same size for all')}</button>}
@@ -205,8 +205,8 @@ export default function RegionEditor({initial}: RegionEditorPropsInterface): Rea
                         <span className="small">{t('Align with the references')}</span>
                     </label>
                 </section>
-                <details className="tile is-compact stack">
-                    <summary className="tile-label" style={{cursor: 'pointer'}}>{t('Image adjustments')}</summary>
+                <details className="inspector-group">
+                    <summary className="eyebrow">{t('Image adjustments')}</summary>
                     {SLIDERS.map((slider) => (
                         <label key={slider.key} className="field">
                             <span className="field-hint">{t(slider.key)}</span>

@@ -1,26 +1,24 @@
 import FormFieldView from '@/component/form/FormFieldView';
+import Section from '@/component/ui/Section';
 import type FormSectionInterface from '@/model/form/FormSectionInterface';
 import {getTranslations} from 'next-intl/server';
 
 interface FormSectionViewPropsInterface {
+    index: number;
     section: FormSectionInterface;
     values: object;
 }
 
-// a tile with the title, the description and the fields of a section
-export default async function FormSectionView({section, values}: FormSectionViewPropsInterface): Promise<React.JSX.Element> {
+// a numbered section with the title, the description and the fields of a form section
+export default async function FormSectionView({index, section, values}: FormSectionViewPropsInterface): Promise<React.JSX.Element> {
     const t    = await getTranslations('field');
     const text = (key: string): string => (t.has(key) ? t(key) : key);
 
     return (
-        <section id={section.id} className="tile is-compact form-section">
-            <header>
-                <h2>{text(section.title)}</h2>
-                {section.description === undefined ? null : <p className="muted small">{text(section.description)}</p>}
-            </header>
+        <Section id={section.id} index={index} title={text(section.title)} description={section.description === undefined ? undefined : text(section.description)}>
             <div className="fields">
                 {section.fields.map((field) => <FormFieldView key={field.name} field={field} values={values}/>)}
             </div>
-        </section>
+        </Section>
     );
 }

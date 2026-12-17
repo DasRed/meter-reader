@@ -1,7 +1,6 @@
 import '@/app/globals.css';
-import '@fontsource-variable/ibm-plex-sans';
-import '@fontsource/ibm-plex-mono/400.css';
-import '@fontsource/ibm-plex-mono/600.css';
+import '@fontsource-variable/jetbrains-mono';
+import '@fontsource-variable/space-grotesk';
 import AppShell from '@/component/layout/AppShell';
 import ThemeScript from '@/service/ui/ThemeScript';
 import type {Metadata, Viewport} from 'next';
@@ -23,8 +22,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const viewport: Viewport = {
     themeColor: [
-        {color: '#f3f6fb', media: '(prefers-color-scheme: light)'},
-        {color: '#0a2558', media: '(prefers-color-scheme: dark)'},
+        {color: '#f2f1ef', media: '(prefers-color-scheme: light)'},
+        {color: '#393838', media: '(prefers-color-scheme: dark)'},
     ],
 };
 

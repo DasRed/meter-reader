@@ -41,7 +41,7 @@ export default function SetupWizard({steps}: SetupWizardPropsInterface): React.J
                 {steps.map((step, index) => (
                     <li key={step.id} aria-current={index === current ? 'step' : undefined} className={index < current ? 'is-done' : undefined}>
                         <button type="button" onClick={() => go(index)}>
-                            <span className="wizard-number">{index < current ? <IconCheck size={14} stroke={2.5} aria-hidden="true"/> : String(index + 1).padStart(2, '0')}</span>
+                            <span className="wizard-number">{String(index + 1).padStart(2, '0')}</span>
                             <span>{step.title}</span>
                         </button>
                     </li>

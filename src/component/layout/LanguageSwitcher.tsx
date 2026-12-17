@@ -9,23 +9,22 @@ const NAMES: Readonly<Record<LocaleEnum, string>> = {
     [LocaleEnum.EN]: 'English',
 };
 
-// German or English, remembered in a cookie
+// the languages side by side as on marco-starker.de, the choice is remembered in a cookie
 export default function LanguageSwitcher(): React.JSX.Element {
     const t      = useTranslations('base');
     const locale = useLocale();
     const router = useRouter();
 
-    const change = (event: React.ChangeEvent<HTMLSelectElement>): void => {
-        document.cookie = `meter-reader-locale=${event.target.value}; path=/; max-age=31536000; samesite=lax`;
+    const change = (value: LocaleEnum): void => {
+        document.cookie = `meter-reader-locale=${value}; path=/; max-age=31536000; samesite=lax`;
         router.refresh();
     };
 
     return (
-        <label className="cluster small">
-            <span className="visually-hidden">{t('Language')}</span>
-            <select className="select" value={locale} onChange={change} style={{minHeight: '2.5rem', width: 'auto'}}>
-                {Object.values(LocaleEnum).map((value) => <option key={value} value={value} lang={value}>{NAMES[value]}</option>)}
-            </select>
-        </label>
+        <div className="language-switch" role="group" aria-label={t('Language')}>
+            {Object.values(LocaleEnum).map((value) => (
+                <button key={value} type="button" lang={value} title={NAMES[value]} aria-pressed={value === locale} onClick={() => change(value)}>{value}</button>
+            ))}
+        </div>
     );
 }
