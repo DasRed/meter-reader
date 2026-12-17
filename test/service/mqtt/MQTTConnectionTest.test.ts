@@ -14,6 +14,11 @@ function broker(returnCode: number): Promise<{port: number; server: Server}> {
     });
 }
 
+// the MQTT settings the test needs, with the given broker
+function settings(url: string): {clientId: string; password: string; url: string; username: string} {
+    return {clientId: 'meter-reader', password: 'secret', url, username: 'user'};
+}
+
 describe('MQTTConnectionTest', () => {
     let server: Server | null = null;
 
@@ -21,8 +26,6 @@ describe('MQTTConnectionTest', () => {
         server?.close();
         server = null;
     });
-
-    const settings = (url: string): {clientId: string; password: string; url: string; username: string} => ({clientId: 'meter-reader', password: 'secret', url, username: 'user'});
 
     it('reports success when the broker accepts', async () => {
         const started = await broker(0);

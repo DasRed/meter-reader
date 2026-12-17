@@ -375,3 +375,59 @@
         grid-column: 1 / -1;
     }
 }
+
+/* --- settings with the live preview: the form on the left, the preview on the right and on top while scrolling --- */
+.settings-layout {
+    display: grid;
+    gap: 1.5rem;
+}
+
+.settings-form {
+    min-width: 0;
+    container-type: inline-size;
+}
+
+.preview {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    min-width: 0;
+    padding-top: 1.5rem;
+}
+
+.preview > * {
+    flex-shrink: 0;
+}
+
+.preview-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+}
+
+.preview-empty {
+    display: grid;
+    place-items: center;
+    min-height: 12rem;
+    text-align: center;
+}
+
+.preview .digits img {
+    width: 2.2rem;
+}
+
+@container (min-width: 56rem) {
+    .settings-layout {
+        grid-template-columns: minmax(0, 1fr) minmax(20rem, 26rem);
+        align-items: start;
+    }
+
+    .preview {
+        position: sticky;
+        top: 7.5rem;
+        order: 2;
+        max-height: calc(100dvh - 8.5rem);
+        overflow-y: auto;
+    }
+}

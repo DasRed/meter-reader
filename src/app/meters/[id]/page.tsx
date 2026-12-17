@@ -1,4 +1,3 @@
-import deleteMeter from '@/action/deleteMeter';
 import readMeterNow from '@/action/readMeterNow';
 import setMeterValue from '@/action/setMeterValue';
 import HistoryChart from '@/component/meter/HistoryChart';
@@ -6,14 +5,13 @@ import MeterHeader from '@/component/meter/MeterHeader';
 import ReadingError from '@/component/meter/ReadingError';
 import ReadingPicture from '@/component/meter/ReadingPicture';
 import StatusBadge from '@/component/meter/StatusBadge';
-import ConfirmButton from '@/component/ui/ConfirmButton';
 import Notice from '@/component/ui/Notice';
 import Section from '@/component/ui/Section';
 import SubmitButton from '@/component/ui/SubmitButton';
 import getRuntime from '@/lib/getRuntime';
 import JPEGSize from '@/service/ui/JPEGSize';
 import ValueFormat from '@/service/ui/ValueFormat';
-import {IconCamera, IconTrash} from '@tabler/icons-react';
+import {IconCamera} from '@tabler/icons-react';
 import type {Metadata} from 'next';
 import {getFormatter, getLocale, getTranslations} from 'next-intl/server';
 import Link from 'next/link';
@@ -155,14 +153,6 @@ export default async function MeterPage({params, searchParams}: PagePropsInterfa
                     <input type="hidden" name="meterId" value={id}/>
                     <input id="meter-value" className="input" name="value" inputMode="decimal" aria-label={t('Set value by hand')} placeholder={state === null ? '793.106' : state.value.toFixed(decimals)}/>
                     <SubmitButton className="button">{t('Set')}</SubmitButton>
-                </form>
-            </Section>
-            <Section index={5} title={t('Danger zone')} description={t('The entities in Home Assistant are removed as well')}>
-                <form action={deleteMeter}>
-                    <input type="hidden" name="meterId" value={id}/>
-                    <ConfirmButton className="button is-danger" question={t('Delete the meter with all readings and pictures?')}>
-                        <IconTrash size={18} stroke={1.75} aria-hidden="true"/>{t('Delete meter')}
-                    </ConfirmButton>
                 </form>
             </Section>
         </>

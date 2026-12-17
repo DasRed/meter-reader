@@ -16,6 +16,7 @@ export default {
     'Reading on a schedule':                                                                                                                               'Reading on a schedule',
     Setup:                                                                                                                                                 'Setup',
     Start:                                                                                                                                                 'Start',
+    Steps:                                                                                                                                                 'Steps',
     Storage:                                                                                                                                               'Storage',
     'Test connection':                                                                                                                                     'Test connection',
     'The broker accepted the connection':                                                                                                                  'The broker accepted the connection',

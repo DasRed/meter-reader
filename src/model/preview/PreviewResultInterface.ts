@@ -10,6 +10,8 @@ export default interface PreviewResultInterface {
     height: number;
     /** Turned, aligned and adjusted picture as data URL; empty if the camera failed */
     image: string;
+    /** Time of the stored reading whose camera picture was used, null for a new snapshot */
+    pictureTime: string | null;
     regions: PreviewRegionInterface[];
     status: ReadingStatusEnum | null;
     text: string | null;

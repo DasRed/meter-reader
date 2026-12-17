@@ -37,16 +37,16 @@ export default function SetupWizard({steps}: SetupWizardPropsInterface): React.J
 
     return (
         <form action={completeSetup} className="form" onSubmit={submit}>
-            <ol className="wizard-steps">
-                {steps.map((step, index) => (
-                    <li key={step.id} aria-current={index === current ? 'step' : undefined} className={index < current ? 'is-done' : undefined}>
-                        <button type="button" onClick={() => go(index)}>
-                            <span className="wizard-number">{String(index + 1).padStart(2, '0')}</span>
-                            <span>{step.title}</span>
+            <div className="tabs-bar">
+                <nav className="tabs" aria-label={t('Steps')}>
+                    {steps.map((step, index) => (
+                        <button key={step.id} type="button" aria-current={index === current ? 'step' : undefined} onClick={() => go(index)}>
+                            {index < current ? <IconCheck size={16} stroke={2} aria-hidden="true"/> : <span className="tab-index">{String(index + 1).padStart(2, '0')}</span>}
+                            {step.title}
                         </button>
-                    </li>
-                ))}
-            </ol>
+                    ))}
+                </nav>
+            </div>
             {steps.map((step, index) => (
                 <div key={step.id} className="stack" hidden={index !== current}>
                     {step.content}

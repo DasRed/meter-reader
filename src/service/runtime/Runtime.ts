@@ -138,7 +138,8 @@ export default class Runtime {
             return cached.bytes;
         }
 
-        const bytes = await ImageFetcher.fetch({...meter.source, retries: 0});
+        // one more attempt after a short pause: the camera may just be busy with another reading
+        const bytes = await ImageFetcher.fetch({...meter.source, retries: Math.min(meter.source.retries, 1), retryDelaySeconds: Math.min(meter.source.retryDelaySeconds, 2)});
         this.snapshots.set(meter.id, {bytes, time: Date.now()});
 
         return bytes;

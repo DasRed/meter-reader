@@ -5,6 +5,7 @@ import meter from '@/translation/en/meter';
 import models from '@/translation/en/models';
 import mqtt from '@/translation/en/mqtt';
 import navigation from '@/translation/en/navigation';
+import preview from '@/translation/en/preview';
 import reading from '@/translation/en/reading';
 import regions from '@/translation/en/regions';
 import saved from '@/translation/en/saved';
@@ -20,6 +21,7 @@ export default {
     models,
     mqtt,
     navigation,
+    preview,
     reading,
     regions,
     saved,

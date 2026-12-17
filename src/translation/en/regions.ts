@@ -44,6 +44,7 @@ export default {
     sharpness:                                                                  'Sharpness',
     'Shift {x} / {y} px, {angle}°':                                             'Shift {x} / {y} px, {angle}°',
     'Sort left to right':                                                       'Sort left to right',
+    'The camera does not answer; this is the picture of {time}':                'The camera does not answer; this is the picture of {time}',
     'Turn by 90°':                                                              'Turn by 90°',
     'Unsaved changes':                                                          'Unsaved changes',
     width:                                                                      'Width',

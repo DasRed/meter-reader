@@ -35,6 +35,8 @@
 }
 
 .app-main {
+    position: relative;
+    isolation: isolate;
     display: flex;
     flex-direction: column;
     gap: 0;
@@ -58,7 +60,7 @@
         overflow-y: auto;
         border-right: 1px solid var(--line);
         border-bottom: 0;
-        background: var(--surface-alt);
+        background: var(--surface-deep);
         backdrop-filter: none;
     }
 
@@ -90,26 +92,23 @@
     display: flex;
     align-items: center;
     gap: 0.1rem;
-    padding: 0.45rem 0.6rem;
-    border-inline-start: 2px solid transparent;
-    color: var(--text-muted);
-    font-family: var(--font-mono);
-    font-size: 0.88rem;
+    padding: 0.5rem 0.7rem;
+    border-inline-start: 3px solid transparent;
+    border-radius: 0 var(--radius-small) var(--radius-small) 0;
+    color: var(--text-soft);
+    font-size: 0.92rem;
+    font-weight: 600;
     text-decoration: none;
 }
 
-.app-nav a::before {
-    content: '/';
-    color: var(--accent-line);
-}
 
 .app-nav a:hover {
     color: var(--text);
 }
 
 .app-nav a[aria-current=page] {
-    border-inline-start-color: var(--accent-line);
-    background: var(--accent-soft);
+    border-inline-start-color: var(--accent-fill);
+    background: var(--surface);
     color: var(--text);
 }
 
@@ -128,9 +127,6 @@
     font-size: 0.8rem;
 }
 
-.app-nav .nav-meters a::before {
-    content: '>';
-}
 
 .app-nav .nav-meters a span:first-of-type {
     overflow: hidden;
@@ -199,35 +195,136 @@
     min-width: 0;
 }
 
-.page-tabs {
+/*
+ * Tabs: stick to the top while scrolling (below the top bar on phones). They look like the tabs of a file folder: a
+ * line along the bottom, the current tab opens onto the page with an orange edge on top. Every tab row uses this.
+ */
+.tabs-bar {
+    position: sticky;
+    top: var(--header-height);
+    z-index: 15;
     display: flex;
-    flex-wrap: wrap;
-    gap: 0 1.4rem;
-    border-bottom: 1px solid var(--line);
+    flex-direction: column;
+    margin-inline: calc(var(--shell-pad) * -1);
+    padding: 0.7rem var(--shell-pad) 0;
+    background: var(--bg);
 }
 
-.page-tabs a {
+@media (min-width: 64rem) {
+    .tabs-bar {
+        top: 0;
+    }
+}
+
+.tabs {
+    display: flex;
+    gap: 0.15rem;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--line-strong);
+    scrollbar-width: none;
+}
+
+.tabs a,
+.tabs button {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.45rem;
     margin-bottom: -1px;
-    padding: 0.6rem 0;
-    border-bottom: 2px solid transparent;
+    padding: 0.65rem 1.1rem 0.6rem;
+    border: 1px solid transparent;
+    border-top-width: 3px;
+    border-radius: var(--radius-small) var(--radius-small) 0 0;
+    background: transparent;
     color: var(--text-muted);
-    font-family: var(--font-mono);
-    font-size: 0.85rem;
+    font: inherit;
+    font-size: 0.92rem;
+    font-weight: 600;
     text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
 }
 
-.page-tabs a::before {
-    content: '/';
-    color: var(--accent-line);
-}
-
-.page-tabs a:hover {
+.tabs a:hover,
+.tabs button:hover {
+    background: var(--surface-alt);
     color: var(--text);
 }
 
-.page-tabs a[aria-current=page] {
-    border-bottom-color: var(--accent-line);
+.tabs [aria-current=page],
+.tabs [aria-current=step],
+.tabs [aria-current=true] {
+    border-color: var(--line-strong) var(--line-strong) var(--bg);
+    border-top-color: var(--accent-fill);
+    background: var(--bg);
     color: var(--text);
+}
+
+.tabs [aria-current=page]:hover,
+.tabs [aria-current=step]:hover,
+.tabs [aria-current=true]:hover {
+    background: var(--bg);
+}
+
+/* with jump marks below, the current tab opens onto their strip */
+.tabs-bar:has(.is-sections) .tabs:not(.is-sections) [aria-current],
+.tabs-bar:has(.is-sections) .tabs:not(.is-sections) [aria-current]:hover {
+    border-bottom-color: var(--surface-alt);
+    background: var(--surface-alt);
+}
+
+.tabs-bar:has(.is-sections) .tabs.is-sections {
+    border-top: 0;
+}
+
+/* below the tabs: jump marks to the sections of a long page, plain links on a calm strip */
+.tabs.is-sections {
+    flex-wrap: wrap;
+    gap: 0.1rem 0.2rem;
+    margin-inline: calc(var(--shell-pad) * -1);
+    padding: 0.35rem var(--shell-pad);
+    border-bottom: 1px solid var(--line);
+    background: var(--surface-alt);
+}
+
+.tabs.is-sections a {
+    margin: 0;
+    padding: 0.2rem 0.55rem;
+    border: 0;
+    border-radius: var(--radius-small);
+    color: var(--text-soft);
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.tabs.is-sections a:hover {
+    background: var(--accent-soft);
+    color: var(--accent);
+}
+
+.tabs .tab-index {
+    color: var(--label);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+}
+
+/* on phones the tabs drop their icons so all fit, the jump marks scroll sideways in one row */
+@media (max-width: 40rem) {
+    .tabs a,
+    .tabs button {
+        gap: 0.3rem;
+        padding-inline: 0.55rem;
+        font-size: 0.85rem;
+    }
+
+    .tabs:not(.is-sections) svg {
+        display: none;
+    }
+
+    .tabs.is-sections {
+        flex-wrap: nowrap;
+    }
 }
 
 /* sections: on wide screens the head is a column on the left, the content on the right */
@@ -236,7 +333,7 @@
     gap: 1.2rem;
     padding-block: clamp(1.6rem, 3vw, 2.6rem);
     border-top: 1px solid var(--line);
-    scroll-margin-top: calc(var(--header-height) + 1rem);
+    scroll-margin-top: 8.5rem;
 }
 
 .section-head {
@@ -270,7 +367,7 @@
 
     .section:not(.is-wide) .section-head {
         position: sticky;
-        top: 1.5rem;
+        top: 7rem;
         align-self: start;
     }
 }

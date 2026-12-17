@@ -1,6 +1,6 @@
 import '@/app/globals.css';
+import '@fontsource-variable/inter';
 import '@fontsource-variable/jetbrains-mono';
-import '@fontsource-variable/space-grotesk';
 import AppShell from '@/component/layout/AppShell';
 import ThemeScript from '@/service/ui/ThemeScript';
 import type {Metadata, Viewport} from 'next';
@@ -22,8 +22,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const viewport: Viewport = {
     themeColor: [
-        {color: '#f2f1ef', media: '(prefers-color-scheme: light)'},
-        {color: '#393838', media: '(prefers-color-scheme: dark)'},
+        {color: '#fdf6e3', media: '(prefers-color-scheme: light)'},
+        {color: '#002b36', media: '(prefers-color-scheme: dark)'},
     ],
 };
 

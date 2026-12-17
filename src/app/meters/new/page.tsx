@@ -1,4 +1,5 @@
 import createMeter from '@/action/createMeter';
+import MeterPreview from '@/component/preview/MeterPreview';
 import Notice from '@/component/ui/Notice';
 import Section from '@/component/ui/Section';
 import SubmitButton from '@/component/ui/SubmitButton';
@@ -34,36 +35,41 @@ export default async function NewMeterPage({searchParams}: PagePropsInterface): 
                     <h1>{t('New meter')}</h1>
                 </div>
             </div>
-            <Notice error={error} saved={saved}/>
-            <form action={createMeter} className="form">
-                <Section index={1} title={t('New meter')} description={t('Name, kind and camera; everything else follows in the settings and on the picture')}>
-                    <div className="fields">
-                        <div className="field">
-                            <label className="field-label" htmlFor="meter-name">{field('Name')}</label>
-                            <input id="meter-name" className="input" name="name" required placeholder={t('Water meter')}/>
+            <div className="settings-layout">
+                <MeterPreview formId="meter-new" meterId={null} regions={[]}/>
+                <div className="settings-form">
+                    <Notice error={error} saved={saved}/>
+                    <form id="meter-new" action={createMeter} className="form">
+                        <Section index={1} title={t('New meter')} description={t('Name, kind and camera; everything else follows in the settings and on the picture')}>
+                            <div className="fields">
+                                <div className="field">
+                                    <label className="field-label" htmlFor="meter-name">{field('Name')}</label>
+                                    <input id="meter-name" className="input" name="name" required placeholder={t('Water meter')}/>
+                                </div>
+                                <div className="field">
+                                    <label className="field-label" htmlFor="meter-id">{t('Id')}</label>
+                                    <input id="meter-id" className="input" name="id" required pattern="[a-z0-9][a-z0-9\-]{0,39}" placeholder="water"/>
+                                    <span className="field-hint">{t('Lower case letters, digits and dashes; used in MQTT topics and entity ids, cannot be changed later')}</span>
+                                </div>
+                                <div className="field">
+                                    <label className="field-label" htmlFor="meter-kind">{field('Kind')}</label>
+                                    <select id="meter-kind" className="select" name="kind" defaultValue={MeterKindEnum.WATER}>
+                                        {kinds.map((kind) => <option key={kind.value} value={kind.value}>{kind.label}</option>)}
+                                    </select>
+                                </div>
+                                <div className="field is-wide">
+                                    <label className="field-label" htmlFor="meter-url">{field('Snapshot URL')}</label>
+                                    <input id="meter-url" className="input" name="url" type="url" placeholder="http://192.168.1.50:8081/"/>
+                                    <span className="field-hint">{t('The address that returns a JPEG of the camera')}</span>
+                                </div>
+                            </div>
+                        </Section>
+                        <div className="form-actions">
+                            <SubmitButton>{t('Create meter')}</SubmitButton>
                         </div>
-                        <div className="field">
-                            <label className="field-label" htmlFor="meter-id">{t('Id')}</label>
-                            <input id="meter-id" className="input" name="id" required pattern="[a-z0-9][a-z0-9\-]{0,39}" placeholder="water"/>
-                            <span className="field-hint">{t('Lower case letters, digits and dashes; used in MQTT topics and entity ids, cannot be changed later')}</span>
-                        </div>
-                        <div className="field">
-                            <label className="field-label" htmlFor="meter-kind">{field('Kind')}</label>
-                            <select id="meter-kind" className="select" name="kind" defaultValue={MeterKindEnum.WATER}>
-                                {kinds.map((kind) => <option key={kind.value} value={kind.value}>{kind.label}</option>)}
-                            </select>
-                        </div>
-                        <div className="field is-wide">
-                            <label className="field-label" htmlFor="meter-url">{field('Snapshot URL')}</label>
-                            <input id="meter-url" className="input" name="url" type="url" placeholder="http://192.168.1.50:8081/"/>
-                            <span className="field-hint">{t('The address that returns a JPEG of the camera')}</span>
-                        </div>
-                    </div>
-                </Section>
-                <div className="form-actions">
-                    <SubmitButton>{t('Create meter')}</SubmitButton>
+                    </form>
                 </div>
-            </form>
+            </div>
         </>
     );
 }

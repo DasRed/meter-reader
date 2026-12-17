@@ -16,6 +16,7 @@ export default {
     'Reading on a schedule':                                                                                                                               'Ablesen nach Zeitplan',
     Setup:                                                                                                                                                 'Einrichtung',
     Start:                                                                                                                                                 'Start',
+    Steps:                                                                                                                                                 'Schritte',
     Storage:                                                                                                                                               'Speicher',
     'Test connection':                                                                                                                                     'Verbindung testen',
     'The broker accepted the connection':                                                                                                                  'Der Broker hat die Verbindung angenommen',

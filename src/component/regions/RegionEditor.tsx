@@ -10,7 +10,7 @@ import type MeterLayoutInterface from '@/model/preview/MeterLayoutInterface';
 import type PreviewResultInterface from '@/model/preview/PreviewResultInterface';
 import LayoutEditor from '@/service/regions/LayoutEditor';
 import {IconCamera, IconDeviceFloppy, IconLoader2, IconRotateClockwise} from '@tabler/icons-react';
-import {useTranslations} from 'next-intl';
+import {useFormatter, useTranslations} from 'next-intl';
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 
 interface RegionEditorPropsInterface {
@@ -35,6 +35,7 @@ function newId(): string {
 export default function RegionEditor({initial}: RegionEditorPropsInterface): React.JSX.Element {
     const t                         = useTranslations('regions');
     const readingText               = useTranslations('reading');
+    const format                    = useFormatter();
     const [layout, setLayout]       = useState(initial);
     const [selected, setSelected]   = useState<string | null>(null);
     const [drawing, setDrawing]     = useState<EditorBoxKindEnum | null>(null);
@@ -130,6 +131,7 @@ export default function RegionEditor({initial}: RegionEditorPropsInterface): Rea
                     <strong className="meter-value" style={{fontSize: '1.6rem'}}>{preview?.text ?? '–'}</strong>
                     {preview?.error === null || preview?.error === undefined ? null : <span className="small" style={{color: 'var(--danger)'}}>{readingText.has(preview.error) ? readingText(preview.error, preview.errorValues) : preview.error}</span>}
                     {preview === null ? null : <span className="small muted">{Math.round(preview.durationMs)} ms</span>}
+                    {preview === null || preview.pictureTime === null ? null : <span className="small" style={{color: 'var(--warning)'}}>{t('The camera does not answer; this is the picture of {time}', {time: format.dateTime(new Date(preview.pictureTime), {dateStyle: 'short', timeStyle: 'medium'})})}</span>}
                     {preview?.alignment === null || preview === null ? null : <span className="small muted">{t('Shift {x} / {y} px, {angle}°', {angle: preview.alignment.angle.toFixed(2), x: preview.alignment.shiftX.toFixed(1), y: preview.alignment.shiftY.toFixed(1)})}</span>}
                 </div>
             </section>
