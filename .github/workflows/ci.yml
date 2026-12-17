@@ -21,5 +21,4 @@ jobs:
       homeassistant-webhook-url: ${{ secrets.HOMEASSISTANT_WEBHOOK_URL }}
     with:
       environment:    eros
-      container-name: meter-reader
       standalone:     true
