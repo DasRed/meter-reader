@@ -1,3 +1,9 @@
+## [1.2.1](https://github.com/dasred/meter-reader/compare/v1.2.0...v1.2.1) (2026-12-18)
+
+### Bug Fixes
+
+* chart tooltips in dark ([7267f53](https://github.com/dasred/meter-reader/commit/7267f530e07492c9ef2b5ee8072f3c301999b84a))
+
 ## [1.2.0](https://github.com/dasred/meter-reader/compare/v1.1.3...v1.2.0) (2026-12-18)
 
 ### Features
