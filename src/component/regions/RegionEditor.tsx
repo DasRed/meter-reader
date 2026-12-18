@@ -10,6 +10,7 @@ import type MeterLayoutInterface from '@/model/preview/MeterLayoutInterface';
 import type PreviewResultInterface from '@/model/preview/PreviewResultInterface';
 import LayoutEditor from '@/service/regions/LayoutEditor';
 import {IconCamera, IconDeviceFloppy, IconLoader2, IconRotateClockwise} from '@tabler/icons-react';
+import {nanoid} from 'nanoid';
 import {useFormatter, useTranslations} from 'next-intl';
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 
@@ -28,7 +29,7 @@ const SLIDERS: {key: keyof ImageAdjustmentInterface; max: number; min: number; s
 const SWITCHES: (keyof ImageAdjustmentInterface)[] = ['autoContrast', 'grayscale', 'invert'];
 
 function newId(): string {
-    return crypto.randomUUID().slice(0, 8);
+    return nanoid(8);
 }
 
 // picture of the camera with the draft settings; regions and references are drawn on it, the recognition runs on every change
