@@ -64,6 +64,8 @@ describe('HistoryStore', () => {
         expect(history.deleteReadings('water', [wrong, 4711])).toEqual(['water-2']);
         expect(history.getState('water', 'value')).toEqual({meterId: 'water', registerId: 'value', rejectedText: null, rejections: 0, time: '2026-12-17T10:00:00.000Z', value: 100});
         expect(history.getReadings('water', 10)).toHaveLength(2);
+        expect(history.countReadings('water')).toBe(2);
+        expect(history.getReadings('water', 1, null, 1).map((reading) => reading.id)).toEqual([first]);
         expect(history.deleteReadings('other', [first])).toEqual([]);
         expect(history.deleteReadings('water', [])).toEqual([]);
         history.deleteReadings('water', [first]);

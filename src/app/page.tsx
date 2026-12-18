@@ -21,6 +21,7 @@ export default async function DashboardPage({searchParams}: PagePropsInterface):
     const runtime        = getRuntime();
     const settings       = await runtime.settings.get();
     const t              = await getTranslations('dashboard');
+    const meterText      = await getTranslations('meter');
     const format         = await getFormatter();
     const locale         = await getLocale();
     const mqtt           = runtime.mqtt.status;
@@ -57,7 +58,7 @@ export default async function DashboardPage({searchParams}: PagePropsInterface):
             ) : (
                 <ul className="meter-list">
                     {settings.meters.map((meter, index) => {
-                        const value   = MeterValueText.values(meter, (registerId) => runtime.history.getState(meter.id, registerId), locale);
+                        const values  = MeterValueText.entries(meter, (registerId) => runtime.history.getState(meter.id, registerId), locale, (number) => meterText('Register {number}', {number}));
                         const last    = runtime.history.getReadings(meter.id, 1)[0] ?? null;
                         const planned = runtime.scheduler.status(meter.id);
 
@@ -66,7 +67,16 @@ export default async function DashboardPage({searchParams}: PagePropsInterface):
                                 <Link className="meter-row" href={`/meters/${meter.id}`}>
                                     <span className="index">[{String(index + 1).padStart(2, '0')}]</span>
                                     <span className="meter-row-name">{meter.name}<StatusBadge status={last?.status ?? null}/></span>
-                                    <span className="meter-row-value">{value} <small>{meter.homeAssistant.unit}</small></span>
+                                    {values.length === 1 ? <span className="meter-row-value">{values[0].value} <small>{meter.homeAssistant.unit}</small></span> : (
+                                        <span className="meter-row-values">
+                                            {values.map((entry) => (
+                                                <span key={entry.label} className="meter-row-register">
+                                                    <span className="meter-row-label">{entry.label}</span>
+                                                    <span className="meter-row-value">{entry.value} <small>{meter.homeAssistant.unit}</small></span>
+                                                </span>
+                                            ))}
+                                        </span>
+                                    )}
                                     <span className="meter-row-meta">
                                         {last === null ? t('No reading yet') : t('Last reading {time}', {time: format.relativeTime(new Date(last.time), new Date())})}
                                         {meter.enabled === false ? ` · ${t('off')}` : ''}

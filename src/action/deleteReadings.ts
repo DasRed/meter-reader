@@ -9,13 +9,14 @@ export default async function deleteReadings(data: FormData): Promise<void> {
     const id      = formString(data, 'meterId');
     const ids     = data.getAll('readingId').map(Number).filter((value) => Number.isInteger(value) && value > 0);
     const runtime = getRuntime();
+    const back    = `/meters/${id}?page=${Number(formString(data, 'page')) || 1}&size=${Number(formString(data, 'size')) || 25}`;
     if (ids.length === 0) {
-        redirectWith(`/meters/${id}`, {error: new Error('Please choose at least one reading.')}, 'readings');
+        redirectWith(back, {error: new Error('Please choose at least one reading.')}, 'readings');
     }
 
     for (const image of runtime.history.deleteReadings(id, ids)) {
         await runtime.images.deleteReading(id, image);
     }
 
-    redirectWith(`/meters/${id}`, {saved: 'readings deleted'}, 'readings');
+    redirectWith(back, {saved: 'readings deleted'}, 'readings');
 }

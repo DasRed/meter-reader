@@ -12,7 +12,7 @@ On the start page choose **Add meter** and enter name, id, kind and snapshot URL
 
 Every meter has three pages:
 
-- **Overview**: current value of every register, last reading, picture with the recognised positions, a chart over the whole kept period and the latest readings with their picture, which you can also delete. Here you also read right away or set the value by hand.
+- **Overview**: current value of every register, last reading, picture with the recognised positions, a chart over the whole kept period and all readings with their picture, page by page with 10, 25, 50 or 100 entries per page; you can delete single ones. Here you also read right away or set the value by hand.
 - **Picture and regions**: orientation, boxes and references with live preview.
 - **Settings**: all other values, grouped in sections. Under **General** you also set how long the readings are kept: 30 days by default, 3 to 365 are possible. Older ones are deleted with their pictures.
 

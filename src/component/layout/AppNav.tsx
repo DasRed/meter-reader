@@ -57,7 +57,16 @@ export default function AppNav({meters, variant}: AppNavPropsInterface): React.J
                             {meters.map((meter) => (
                                 <Link key={meter.id} href={`/meters/${meter.id}`} aria-current={pathname.startsWith(`/meters/${meter.id}`) ? 'page' : undefined}>
                                     <span>{meter.name}</span>
-                                    <span className="nav-value">{meter.value}</span>
+                                    {meter.values.length === 1 ? <span className="nav-value">{`${meter.values[0].value} ${meter.unit}`.trim()}</span> : (
+                                        <span className="nav-values">
+                                            {meter.values.map((entry) => (
+                                                <span key={entry.label} className="nav-value">
+                                                    <span className="nav-value-label" title={entry.label}>{entry.label}</span>
+                                                    <span>{`${entry.value} ${meter.unit}`.trim()}</span>
+                                                </span>
+                                            ))}
+                                        </span>
+                                    )}
                                 </Link>
                             ))}
                             <Link href="/meters/new" aria-current={pathname === '/meters/new' ? 'page' : undefined}>{t('New meter')}</Link>

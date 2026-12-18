@@ -162,14 +162,25 @@ export default function MeterPreview({formId, meterId, regions, registers}: Mete
                 </dl>
             )}
             {result === null || result.regions.length === 0 ? null : (
-                <div className="digits">
-                    {result.regions.map((region) => (
-                        <div key={region.regionId} className={region.value === null ? 'digit is-unreadable' : 'digit'}>
-                            <img src={region.image} alt=""/>
-                            <strong>{region.digit ?? 'N'}</strong>
-                            <span>{region.value === null ? '–' : region.value.toFixed(1)}</span>
-                        </div>
-                    ))}
+                <div className={registers.length > 1 ? 'digit-groups' : undefined}>
+                    {(registers.length > 1 ? registers : [{id: '', label: ''}]).map((register) => {
+                        const own = result.regions.filter((region) => register.id === '' || (regions.find((entry) => entry.id === region.regionId)?.register ?? registers[0].id) === register.id);
+
+                        return own.length === 0 ? null : (
+                            <div key={register.id} className="stack">
+                                {register.label === '' ? null : <span className="eyebrow">{register.label}</span>}
+                                <div className="digits">
+                                    {own.map((region) => (
+                                        <div key={region.regionId} className={region.value === null ? 'digit is-unreadable' : 'digit'}>
+                                            <img src={region.image} alt=""/>
+                                            <strong>{region.digit ?? 'N'}</strong>
+                                            <span>{region.value === null ? '–' : region.value.toFixed(1)}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        );
+                    })}
                 </div>
             )}
         </aside>

@@ -225,6 +225,34 @@ a.frame:hover,
     letter-spacing: 0;
 }
 
+.meter-row-values {
+    display: grid;
+    grid-area: value;
+    grid-template-columns: auto auto;
+    justify-content: start;
+    gap: 0.2rem 1rem;
+    align-items: baseline;
+}
+
+.meter-row-register {
+    display: contents;
+}
+
+.meter-row-label {
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.meter-row-values .meter-row-value {
+    grid-area: auto;
+    white-space: nowrap;
+    font-size: clamp(1.4rem, 1.1rem + 1vw, 2rem);
+    text-align: end;
+}
+
 .meter-row-meta {
     grid-area: meta;
     color: var(--text-muted);
@@ -255,6 +283,10 @@ a.frame:hover,
 
     .meter-row-value {
         text-align: end;
+    }
+
+    .meter-row-values {
+        justify-content: end;
     }
 }
 

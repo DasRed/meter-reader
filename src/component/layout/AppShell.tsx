@@ -5,7 +5,7 @@ import ThemeToggle from '@/component/layout/ThemeToggle';
 import getRuntime from '@/lib/getRuntime';
 import type NavMeterInterface from '@/model/ui/NavMeterInterface';
 import MeterValueText from '@/service/ui/MeterValueText';
-import {getLocale} from 'next-intl/server';
+import {getLocale, getTranslations} from 'next-intl/server';
 import Link from 'next/link';
 
 interface AppShellPropsInterface {
@@ -16,11 +16,13 @@ interface AppShellPropsInterface {
 export default async function AppShell({children}: AppShellPropsInterface): Promise<React.JSX.Element> {
     const runtime                    = getRuntime();
     const locale                     = await getLocale();
+    const t                          = await getTranslations('meter');
     const settings                   = await runtime.settings.get();
     const meters: NavMeterInterface[] = settings.meters.map((meter) => ({
-        id:    meter.id,
-        name:  meter.name,
-        value: MeterValueText.of(meter, (registerId) => runtime.history.getState(meter.id, registerId), locale),
+        id:     meter.id,
+        name:   meter.name,
+        unit:   meter.homeAssistant.unit,
+        values: MeterValueText.entries(meter, (registerId) => runtime.history.getState(meter.id, registerId), locale, (number) => t('Register {number}', {number})),
     }));
 
     return (

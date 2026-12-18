@@ -132,6 +132,43 @@
     image-rendering: pixelated;
 }
 
+/* topics of a meter, one per line */
+.topic-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    overflow-wrap: anywhere;
+}
+
+/* several registers: the positions grouped per register */
+.digit-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+}
+
+/* several registers in one line of text: name and value in two aligned columns */
+.register-lines {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: start;
+    column-gap: 0.8rem;
+}
+
+.register-line {
+    display: contents;
+}
+
+/* table cells with one line per register: the same line height in every column keeps the lines side by side */
+.register-cell > div {
+    min-height: 1.6rem;
+    line-height: 1.6rem;
+    white-space: nowrap;
+}
+
 /* --- pictures and the region editor --- */
 .picture {
     display: block;
@@ -525,4 +562,40 @@
 .accordion-group > legend {
     margin-bottom: 0.4rem;
     padding: 0;
+}
+
+/* paging of the readings table: sizes on the left, pages on the right */
+.pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem 1.4rem;
+    font-size: 0.85rem;
+}
+
+.pager-sizes,
+.pager-pages {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.pager-sizes a {
+    padding: 0.15rem 0.4rem;
+    border-bottom: 2px solid transparent;
+    font-family: var(--font-mono);
+    text-decoration: none;
+}
+
+.pager-sizes a[aria-current] {
+    border-bottom-color: var(--accent);
+    color: var(--text);
+    font-weight: 700;
+}
+
+.pager .button[aria-disabled] {
+    opacity: 0.4;
+    pointer-events: none;
 }

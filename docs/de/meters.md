@@ -12,7 +12,7 @@ Auf der Startseite **Zähler hinzufügen** wählen und Name, ID, Art und Snapsho
 
 Jeder Zähler hat drei Seiten:
 
-- **Übersicht**: aktueller Wert jedes Zählwerks, letzte Ablesung, Bild mit den erkannten Stellen, Diagramm über den ganzen aufbewahrten Zeitraum und die letzten Ablesungen mit Bild, die du auch löschen kannst. Hier liest du auch sofort ab oder setzt den Wert von Hand.
+- **Übersicht**: aktueller Wert jedes Zählwerks, letzte Ablesung, Bild mit den erkannten Stellen, Diagramm über den ganzen aufbewahrten Zeitraum und alle Ablesungen mit Bild, seitenweise mit 10, 25, 50 oder 100 Einträgen pro Seite; einzelne kannst du löschen. Hier liest du auch sofort ab oder setzt den Wert von Hand.
 - **Bild und Bereiche**: Ausrichtung, Rahmen und Referenzen mit Live-Vorschau.
 - **Einstellungen**: alle übrigen Werte, nach Abschnitten gegliedert. Unter **Allgemein** legst du auch fest, wie lange die Ablesungen bleiben: Standard 30 Tage, 3 bis 365 sind möglich. Ältere werden mit ihren Bildern gelöscht.
 

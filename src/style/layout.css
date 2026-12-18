@@ -142,6 +142,36 @@
     white-space: nowrap;
 }
 
+/* several registers: one line each, names on the left, values aligned on the right */
+.app-nav .nav-meters .nav-values {
+    display: grid;
+    flex-basis: 100%;
+    grid-template-columns: minmax(0, auto) auto;
+    justify-content: start;
+    column-gap: 0.45rem;
+    padding-inline-start: 0.8rem;
+}
+
+.app-nav .nav-values .nav-value {
+    display: contents;
+}
+
+.app-nav .nav-values .nav-value > span {
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    white-space: nowrap;
+}
+
+.app-nav .nav-values .nav-value > span:last-child {
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+}
+
+.app-nav .nav-values .nav-value-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
 .bottom-nav {
     position: fixed;
     inset-inline: 0;

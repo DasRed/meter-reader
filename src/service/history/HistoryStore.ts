@@ -145,10 +145,16 @@ export default class HistoryStore {
         return row === undefined ? null : HistoryStore.toReading(row);
     }
 
-    getReadings(meterId: string, limit: number, status: ReadingStatusEnum | null = null): ReadingInterface[] {
+    /** Number of readings of a meter. */
+    countReadings(meterId: string): number {
+        return (this.database.prepare('SELECT COUNT(*) AS count FROM reading WHERE meter_id = ?').get(meterId) as {count: number}).count;
+    }
+
+    /** The newest readings of a meter first; offset skips that many for paging. */
+    getReadings(meterId: string, limit: number, status: ReadingStatusEnum | null = null, offset: number = 0): ReadingInterface[] {
         const rows = status === null
-                     ? this.database.prepare(`${HistoryStore.SELECT} WHERE meter_id = ? ORDER BY id DESC LIMIT ?`).all(meterId, limit)
-                     : this.database.prepare(`${HistoryStore.SELECT} WHERE meter_id = ? AND status = ? ORDER BY id DESC LIMIT ?`).all(meterId, status, limit);
+                     ? this.database.prepare(`${HistoryStore.SELECT} WHERE meter_id = ? ORDER BY id DESC LIMIT ? OFFSET ?`).all(meterId, limit, offset)
+                     : this.database.prepare(`${HistoryStore.SELECT} WHERE meter_id = ? AND status = ? ORDER BY id DESC LIMIT ? OFFSET ?`).all(meterId, status, limit, offset);
 
         return (rows as unknown as ReadingRowInterface[]).map((row) => HistoryStore.toReading(row));
     }
