@@ -8,6 +8,7 @@ import RegionKindEnum from '@/enum/RegionKindEnum';
 import type RegionInterface from '@/model/meter/RegionInterface';
 import type RegisterOptionInterface from '@/model/preview/RegisterOptionInterface';
 import type PreviewResultInterface from '@/model/preview/PreviewResultInterface';
+import PositionText from '@/service/ui/PositionText';
 import {IconLoader2, IconRefresh} from '@tabler/icons-react';
 import {useFormatter, useTranslations} from 'next-intl';
 import {useCallback, useEffect, useRef, useState} from 'react';
@@ -174,7 +175,7 @@ export default function MeterPreview({formId, meterId, regions, registers}: Mete
                                         <div key={region.regionId} className={region.value === null ? 'digit is-unreadable' : 'digit'}>
                                             <img src={region.image} alt=""/>
                                             <strong>{region.digit ?? 'N'}</strong>
-                                            <span>{region.value === null ? '–' : region.value.toFixed(1)}</span>
+                                            <span>{PositionText.of(region.value)}</span>
                                         </div>
                                     ))}
                                 </div>

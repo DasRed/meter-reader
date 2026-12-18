@@ -14,6 +14,7 @@ import SubmitButton from '@/component/ui/SubmitButton';
 import getRuntime from '@/lib/getRuntime';
 import MeterDecimals from '@/service/reading/MeterDecimals';
 import JPEGSize from '@/service/ui/JPEGSize';
+import PositionText from '@/service/ui/PositionText';
 import RegisterName from '@/service/ui/RegisterName';
 import ValueFormat from '@/service/ui/ValueFormat';
 import {IconCamera, IconTrash} from '@tabler/icons-react';
@@ -148,7 +149,7 @@ export default async function MeterPage({params, searchParams}: PagePropsInterfa
                                     {group.regions.map(({index, region}) => (
                                         <div key={region.regionId} className={region.value === null ? 'digit is-unreadable' : 'digit'} title={meter.recognition.regions[index]?.name}>
                                             <strong>{region.digit ?? 'N'}</strong>
-                                            <span>{region.value === null ? '–' : region.value.toFixed(1)}</span>
+                                            <span>{PositionText.of(region.value)}</span>
                                             <span>{region.confidence === null ? '' : `${Math.round(region.confidence * 100)} %`}</span>
                                         </div>
                                     ))}

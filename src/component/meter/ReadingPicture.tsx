@@ -1,6 +1,7 @@
 import RegionKindEnum from '@/enum/RegionKindEnum';
 import type RegionInterface from '@/model/meter/RegionInterface';
 import type RegionResultInterface from '@/model/reading/RegionResultInterface';
+import PositionText from '@/service/ui/PositionText';
 
 interface ReadingPicturePropsInterface {
     alt: string;
@@ -21,7 +22,7 @@ export default function ReadingPicture({alt, height, regions, results, src, widt
             <svg viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
                 {regions.map((region) => {
                     const result = results.find((entry) => entry.regionId === region.id);
-                    const text   = result === undefined || result.value === null ? 'N' : result.value.toFixed(1);
+                    const text   = result === undefined || result.value === null ? 'N' : PositionText.of(result.value);
 
                     return (
                         <g key={region.id}>
