@@ -13,6 +13,8 @@ interface DiscoveryMessageInterface {
 /**
  * Discovery messages of a meter: one device with value, raw value and rate per register, and status, error, last
  * reading, image and a read button for the whole meter. The register "value" keeps the unique ids of version 2.
+ * Entities of the whole meter are named after its only register, so a meter of version 2 keeps its entity ids, or after
+ * the meter when it has several.
  */
 export default class HomeAssistantDiscovery {
     static availabilityTopic(mqtt: MQTTSettingsInterface): string {
@@ -41,10 +43,10 @@ export default class HomeAssistantDiscovery {
 
     static messages(mqtt: MQTTSettingsInterface, meter: MeterInterface, version: string): DiscoveryMessageInterface[] {
         const unique     = `meter_reader_${meter.id.replaceAll('-', '_')}`;
-        const base       = HomeAssistantDiscovery.base(meter.registers[0], meter);
+        const several    = meter.registers.length > 1;
+        const base       = several ? meter.id.replaceAll('-', '_') : HomeAssistantDiscovery.base(meter.registers[0], meter);
         const stateTopic = HomeAssistantDiscovery.stateTopic(mqtt, meter);
         const ha         = meter.homeAssistant;
-        const several    = meter.registers.length > 1;
         const shared     = {
             availability_topic: HomeAssistantDiscovery.availabilityTopic(mqtt),
             device:             {

@@ -40,10 +40,12 @@ describe('HomeAssistantDiscovery', () => {
             ['sensor.heating_low', 'NT'],
             ['sensor.heating_low_raw', 'NT raw value'],
             ['sensor.heating_low_rate', 'NT rate'],
-            ['sensor.heating_high_status', 'Status'],
-            ['sensor.heating_high_error', 'Error'],
-            ['sensor.heating_high_last_reading', 'Last reading'],
+            ['sensor.heating_status', 'Status'],
+            ['sensor.heating_error', 'Error'],
+            ['sensor.heating_last_reading', 'Last reading'],
         ]);
+        expect(messages.find((message) => message.topic.startsWith('homeassistant/button/'))?.payload.default_entity_id).toBe('button.heating_read');
+        expect(messages.find((message) => message.topic.startsWith('homeassistant/image/'))?.payload.default_entity_id).toBe('image.heating');
         expect(messages.find((message) => message.payload.default_entity_id === 'sensor.heating_low')).toMatchObject({
             payload: {json_attributes_topic: 'meter-reader/heating/low/state', state_topic: 'meter-reader/heating/low/value', unique_id: 'meter_reader_heating_low_value'},
             topic:   'homeassistant/sensor/meter_reader_heating/low_value/config',

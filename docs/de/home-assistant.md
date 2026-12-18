@@ -36,7 +36,7 @@ Je Zähler entsteht ein Gerät. Jedes [Zählwerk](meters.md) bringt drei Entitä
 | `sensor.<entity>_raw`       | zuletzt gelesener Text, auch verworfene Werte (Diagnose)     |
 | `sensor.<entity>_rate`      | Verbrauch pro Minute                                         |
 
-Dazu kommen einmal je Zähler, benannt nach dem ersten Zählwerk (`<id>` bei einem Zähler mit einem Zählwerk):
+Dazu kommen einmal je Zähler. `<id>` ist bei einem Zähler mit einem Zählwerk dessen `<entity>`, bei mehreren Zählwerken die ID des Zählers mit `_` statt `-`, z. B. `sensor.heizstromzaehler_status`:
 
 | Entität                     | Inhalt                                                       |
 |-----------------------------|--------------------------------------------------------------|

@@ -36,7 +36,7 @@ Every meter becomes a device. Every [register](meters.md) adds three entities, `
 | `sensor.<entity>_raw`       | last text read, rejected values included (diagnostic)        |
 | `sensor.<entity>_rate`      | consumption per minute                                       |
 
-Once per meter, named after the first register (`<id>` on a meter with one register):
+Once per meter there are also these. `<id>` is the `<entity>` of the register for a meter with one register, and the meter's id with `_` instead of `-` for several registers, e.g. `sensor.heizstromzaehler_status`:
 
 | Entity                      | Content                                                      |
 |-----------------------------|--------------------------------------------------------------|
