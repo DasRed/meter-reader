@@ -1,3 +1,9 @@
+## [1.3.1](https://github.com/dasred/meter-reader/compare/v1.3.0...v1.3.1) (2026-12-18)
+
+### Bug Fixes
+
+* dashboard value preview fix and better history table handling ([ce6a7db](https://github.com/dasred/meter-reader/commit/ce6a7db284ef7e6ca549d0a58cf6703f390ce395))
+
 ## [1.3.0](https://github.com/dasred/meter-reader/compare/v1.2.1...v1.3.0) (2026-12-18)
 
 ### Features
