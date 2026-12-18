@@ -1,3 +1,9 @@
+## [1.2.0](https://github.com/dasred/meter-reader/compare/v1.1.3...v1.2.0) (2026-12-18)
+
+### Features
+
+* restart wizard, delete old values manuelly, improved docs ([b81d7ad](https://github.com/dasred/meter-reader/commit/b81d7add34d191d16fc200ddd6870033b2f09b8b))
+
 ## [1.1.3](https://github.com/dasred/meter-reader/compare/v1.1.2...v1.1.3) (2026-12-18)
 
 ### Bug Fixes
