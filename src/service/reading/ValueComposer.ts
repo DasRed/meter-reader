@@ -27,6 +27,7 @@ export default class ValueComposer {
         let lowerDigit: number | null   = null;
         let lowerValue: number | null   = null;
         let lowerKind: RegionKindEnum | null = null;
+        let lowerPosition: number | null = null;
 
         for (let index = positions.length - 1; index >= 0; index--) {
             const position = positions[index];
@@ -35,6 +36,9 @@ export default class ValueComposer {
             if (position.value !== null && position.value >= 0 && position.value < 10) {
                 if (position.integer) {
                     digit = Math.floor(position.value);
+                }
+                else if (position.kind === RegionKindEnum.ANALOG && options.analogCarryCheck && lowerKind === RegionKindEnum.ANALOG && lowerPosition !== null) {
+                    digit = ValueComposer.evaluateAnalogCarry(position.value, lowerPosition);
                 }
                 else if (position.kind === RegionKindEnum.ANALOG) {
                     digit = ValueComposer.evaluateAnalog(position.value, lowerDigit);
@@ -51,6 +55,7 @@ export default class ValueComposer {
             lowerDigit    = digit;
             lowerValue    = position.value;
             lowerKind     = position.kind;
+            lowerPosition = ValueComposer.position(position.value, digit);
         }
 
         let text  = digits.map((digit) => (digit === null ? 'N' : String(digit))).join('');
@@ -86,6 +91,28 @@ export default class ValueComposer {
         }
 
         return (Math.floor(value) + 10) % 10;
+    }
+
+    /**
+     * Pointer with a pointer as lower neighbour: the higher pointer stands at its digit plus a tenth of the lower one, so
+     * the digit is the one that fits best. 3.3 with 9.8 below is 2 (2.98), 3.3 with 1.0 below stays 3 (3.1).
+     */
+    protected static evaluateAnalogCarry(value: number, lowerPosition: number): number {
+        return (Math.round(value - lowerPosition / 10) + 10) % 10;
+    }
+
+    /** Where a position really stands after its digit was decided: a corrected one sits at the border of its digit. */
+    protected static position(value: number | null, digit: number | null): number | null {
+        if (value === null || digit === null) {
+            return null;
+        }
+
+        const whole = (Math.floor(value) + 10) % 10;
+        if (whole === digit) {
+            return value;
+        }
+
+        return whole === (digit + 1) % 10 ? digit + 0.99 : digit;
     }
 
     /** Roll with a roll as lower neighbour. */

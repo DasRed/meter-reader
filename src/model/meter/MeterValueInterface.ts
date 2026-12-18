@@ -1,4 +1,6 @@
 export default interface MeterValueInterface {
+    /** A pointer is read together with the next lower one: while that one is in its second half, the higher one has not reached its digit yet */
+    analogCarryCheck: boolean;
     /** The digit before the first pointer turns continuously with the pointer instead of jumping */
     continuousLastDigit: boolean;
     /** Moves the decimal point: -3 makes 00793100 to 00793.100 */

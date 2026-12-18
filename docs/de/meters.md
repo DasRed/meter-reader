@@ -89,6 +89,9 @@ Jedes Zählwerk hat diese Einstellungen für sich:
 | Erweiterte Auflösung         | aus      | Hängt den Bruchteil der letzten Stelle als weitere Nachkommastelle an          |
 | Unlesbare führende Stellen ignorieren | aus | Führende N fallen weg, statt einen Fehler auszulösen                   |
 | Letzte Ziffer dreht stufenlos| aus      | Für Zähler, deren Rolle vor dem ersten Zeiger mitläuft statt zu springen       |
+| Zeigerübertrag prüfen        | an       | Liest jeden Zeiger zusammen mit dem nächstkleineren, siehe unten               |
+
+**Zeigerübertrag prüfen**: Ein Zeiger steht immer bei seiner Ziffer plus einem Zehntel des nächstkleineren Zeigers. Steht der kleinere zwischen 5 und 9,9, hat der größere seine nächste Ziffer noch nicht erreicht. Zeigt der größere dann knapp hinter einer Ziffer, etwa 3,3 über einem kleineren bei 9,8, gilt die Ziffer davor: 2 statt 3, der Zeiger steht in Wahrheit bei 2,98. Steht der kleinere zwischen 0 und 5, bleibt es bei 3. Ohne die Prüfung entscheidet nur ein schmaler Bereich von ±0,3 um die Ziffer, wie bei AI-on-the-edge.
 
 Die Plausibilität eines Zählwerks und den Abschnitt Home Assistant erklären [Plausibilität](plausibility.md) und [Home Assistant](home-assistant.md).
 

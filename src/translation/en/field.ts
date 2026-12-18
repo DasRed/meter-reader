@@ -1,4 +1,5 @@
 export default {
+    'A pointer just past a digit still counts as the digit before while the next lower pointer stands between 5 and 9':        'A pointer just past a digit still counts as the digit before while the next lower pointer stands between 5 and 9',
     'A rejected value is accepted after it was read this often in a row, 0 = never':                                           'A rejected value is accepted after it was read this often in a row, 0 = never',
     'A version you choose by hand is pinned and left alone by the automatic update':                                           'A version you choose by hand is pinned and left alone by the automatic update',
     'Above 1 brightens dark areas':                                                                                            'Above 1 brightens dark areas',
@@ -17,6 +18,7 @@ export default {
     Broker:                                                                                                                    'Broker',
     Camera:                                                                                                                    'Camera',
     'Changes up to this many steps of the last decimal are ignored, 0 = off':                                                  'Changes up to this many steps of the last decimal are ignored, 0 = off',
+    'Check pointer carry':                                                                                                     'Check pointer carry',
     'Client id':                                                                                                               'Client id',
     'Confidence threshold':                                                                                                    'Confidence threshold',
     Contrast:                                                                                                                  'Contrast',

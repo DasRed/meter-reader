@@ -29,6 +29,7 @@ export default class RegisterFormSections {
                     {hint: 'Adds the fraction of the last position as one more decimal', label: 'Extended resolution', name: `${path}.value.extendedResolution`, type: CHECK},
                     {hint: 'Unreadable leading positions are dropped instead of failing', label: 'Ignore leading unreadable positions', name: `${path}.value.ignoreLeadingNaN`, type: CHECK},
                     {hint: 'The digit before the first pointer turns with the pointer instead of jumping', label: 'Last digit turns continuously', name: `${path}.value.continuousLastDigit`, type: CHECK},
+                    {hint: 'A pointer just past a digit still counts as the digit before while the next lower pointer stands between 5 and 9', label: 'Check pointer carry', name: `${path}.value.analogCarryCheck`, type: CHECK},
                 ],
                 id:          `register-${index}-value`,
                 title:       'Value',

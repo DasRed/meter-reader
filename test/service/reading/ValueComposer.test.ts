@@ -3,7 +3,7 @@ import type MeterValueInterface from '@/model/meter/MeterValueInterface';
 import ValueComposer from '@/service/reading/ValueComposer';
 import {describe, expect, it} from 'vitest';
 
-const OPTIONS: MeterValueInterface = {continuousLastDigit: false, decimalShift: -3, extendedResolution: false, ignoreLeadingNaN: false, transitionStart: 9.2};
+const OPTIONS: MeterValueInterface = {analogCarryCheck: false, continuousLastDigit: false, decimalShift: -3, extendedResolution: false, ignoreLeadingNaN: false, transitionStart: 9.2};
 
 function digits(...values: (number | null)[]): {integer: boolean; kind: RegionKindEnum; value: number | null}[] {
     return values.map((value) => ({integer: false, kind: RegionKindEnum.DIGIT, value}));
@@ -43,6 +43,28 @@ describe('ValueComposer', () => {
         // the lower pointer has just passed zero, so the higher one is a little behind
         expect(ValueComposer.compose(pointers(3.9, 1.2), {...OPTIONS, decimalShift: -2}).text).toBe('12.41');
         expect(ValueComposer.compose(pointers(3.5, 4.8), {...OPTIONS, decimalShift: -2}).text).toBe('12.34');
+    });
+
+    it('reads a pointer just past a digit as the digit before while the lower pointer has not passed zero', () => {
+        // water meter of a friend: rolls 00138, pointers 3.3, 9.8, 7.3, 2.5 are 0.2972, not 0.3972
+        const meter = [
+            ...digits(0, 0, 1, 3.1, 8.2),
+            ...[3.3, 9.8, 7.3, 2.5].map((value) => ({integer: false, kind: RegionKindEnum.ANALOG, value})),
+        ];
+
+        expect(ValueComposer.compose(meter, {...OPTIONS, analogCarryCheck: true, decimalShift: -4}).text).toBe('00138.2972');
+        expect(ValueComposer.compose(meter, {...OPTIONS, decimalShift: -4}).text).toBe('00138.3972');
+        // a lower pointer in its first half keeps the digit, and so do the usual cases
+        expect(ValueComposer.compose(pointers(3.3, 1.0), {...OPTIONS, analogCarryCheck: true, decimalShift: -2}).text).toBe('12.31');
+        expect(ValueComposer.compose(pointers(3.9, 1.2), {...OPTIONS, analogCarryCheck: true, decimalShift: -2}).text).toBe('12.41');
+        expect(ValueComposer.compose(pointers(3.5, 4.8), {...OPTIONS, analogCarryCheck: true, decimalShift: -2}).text).toBe('12.34');
+        expect(ValueComposer.compose(pointers(0.2, 9.7), {...OPTIONS, analogCarryCheck: true, decimalShift: -2}).text).toBe('12.99');
+        // a pointer that has not reached its digit yet stays on the digit before and is not lowered once more
+        expect(ValueComposer.compose(pointers(2.9, 8.0), {...OPTIONS, analogCarryCheck: true, decimalShift: -2}).text).toBe('12.28');
+        expect(ValueComposer.compose(pointers(2.6, 9.8), {...OPTIONS, analogCarryCheck: true, decimalShift: -2}).text).toBe('12.29');
+        // after the lower pointer has passed zero the higher one moves on
+        expect(ValueComposer.compose(pointers(3.1, 0.3), {...OPTIONS, analogCarryCheck: true, decimalShift: -2}).text).toBe('12.30');
+        expect(ValueComposer.compose(pointers(2.9, 0.3), {...OPTIONS, analogCarryCheck: true, decimalShift: -2}).text).toBe('12.30');
     });
 
     it('moves the decimal point', () => {

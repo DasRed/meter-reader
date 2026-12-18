@@ -178,6 +178,9 @@ meterDefaults:
     extendedResolution: false
     # Drops unreadable leading positions instead of failing.
     ignoreLeadingNaN: false
+    # A pointer is read together with the next lower one: while that one stands between 5 and 9.9, the higher one has
+    # not reached its digit yet, so 3.3 with 9.8 below is read as 2.
+    analogCarryCheck: true
     # The digit before the first pointer turns continuously with the pointer instead of jumping.
     continuousLastDigit: false
     # Pointer value from which the digit before the pointers counts as turning.

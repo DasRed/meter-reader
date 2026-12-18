@@ -1,4 +1,5 @@
 export default {
+    'A pointer just past a digit still counts as the digit before while the next lower pointer stands between 5 and 9':        'Ein Zeiger knapp hinter einer Ziffer zählt noch als die Ziffer davor, solange der nächste kleinere Zeiger zwischen 5 und 9 steht',
     'A rejected value is accepted after it was read this often in a row, 0 = never':                                           'Ein verworfener Wert wird übernommen, wenn er so oft hintereinander gelesen wurde, 0 = nie',
     'A version you choose by hand is pinned and left alone by the automatic update':                                           'Eine Version, die du selbst wählst, wird fixiert und vom automatischen Update nicht ersetzt',
     'Above 1 brightens dark areas':                                                                                            'Über 1 hellt dunkle Bereiche auf',
@@ -17,6 +18,7 @@ export default {
     Broker:                                                                                                                    'Broker',
     Camera:                                                                                                                    'Kamera',
     'Changes up to this many steps of the last decimal are ignored, 0 = off':                                                  'Änderungen bis zu so vielen Schritten der letzten Nachkommastelle werden ignoriert, 0 = aus',
+    'Check pointer carry':                                                                                                     'Zeigerübertrag prüfen',
     'Client id':                                                                                                               'Client-ID',
     'Confidence threshold':                                                                                                    'Mindestsicherheit',
     Contrast:                                                                                                                  'Kontrast',

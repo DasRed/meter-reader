@@ -89,6 +89,9 @@ Every register has these settings on its own:
 | Extended resolution                  | off     | adds the fraction of the last position as one more decimal                   |
 | Ignore leading unreadable positions  | off     | leading N are dropped instead of failing                                     |
 | Last digit turns continuously        | off     | for meters whose roll before the first pointer turns along instead of jumping |
+| Check pointer carry                  | on      | reads every pointer together with the next lower one, see below              |
+
+**Check pointer carry**: a pointer always stands at its digit plus a tenth of the next lower pointer. While the lower one is between 5 and 9.9, the higher one has not reached its next digit yet. If the higher one then shows just past a digit, for example 3.3 above a lower one at 9.8, the digit before counts: 2 instead of 3, the pointer really stands at 2.98. With the lower one between 0 and 5 it stays 3. Without the check only a narrow band of ±0.3 around the digit decides, as in AI-on-the-edge.
 
 The plausibility of a register and the section Home Assistant are explained in [Plausibility](plausibility.md) and [Home Assistant](home-assistant.md).
 
