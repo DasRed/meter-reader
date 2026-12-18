@@ -335,7 +335,7 @@
     stroke: var(--line-strong);
 }
 
-.chart-tooltip .recharts-default-tooltip {
+.chart-tooltip.recharts-default-tooltip {
     border: 1px solid var(--line) !important;
     border-radius: var(--radius-small);
     background: var(--surface) !important;
