@@ -1,3 +1,9 @@
+## [1.3.2](https://github.com/dasred/meter-reader/compare/v1.3.1...v1.3.2) (2026-12-18)
+
+### Bug Fixes
+
+* small display fix for numbers ([db21103](https://github.com/dasred/meter-reader/commit/db21103af322869a7f46cc4789abb87067aba7e8))
+
 ## [1.3.1](https://github.com/dasred/meter-reader/compare/v1.3.0...v1.3.1) (2026-12-18)
 
 ### Bug Fixes
