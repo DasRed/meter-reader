@@ -1,3 +1,9 @@
+## [1.1.2](https://github.com/dasred/meter-reader/compare/v1.1.1...v1.1.2) (2026-12-18)
+
+### Bug Fixes
+
+* remove migrations ([93b72fb](https://github.com/dasred/meter-reader/commit/93b72fbaa371a28809de4599ed570a5e8ffc41f4))
+
 ## [1.1.1](https://github.com/dasred/meter-reader/compare/v1.1.0...v1.1.1) (2026-12-18)
 
 ### Bug Fixes
