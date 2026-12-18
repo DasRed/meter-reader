@@ -1,6 +1,7 @@
 export default {
     'Almost done: after this step you add your first meter and draw the regions of its digits':                                                            'Fast fertig: Nach diesem Schritt legst du deinen ersten Zähler an und zeichnest die Bereiche seiner Ziffern',
     Back:                                                                                                                                                  'Zurück',
+    Cancel:                                                                                                                                                'Abbrechen',
     'Connection to Home Assistant via MQTT':                                                                                                               'Verbindung zu Home Assistant über MQTT',
     'Connects once and sends nothing':                                                                                                                     'Verbindet sich einmal und sendet nichts',
     'Every reading stores the camera picture and the processed picture, so you can check the result later':                                                'Jede Ablesung speichert das Kamerabild und das bearbeitete Bild, damit du das Ergebnis später prüfen kannst',
@@ -22,6 +23,7 @@ export default {
     'The broker accepted the connection':                                                                                                                  'Der Broker hat die Verbindung angenommen',
     'The models of AI-on-the-edge recognize the digits and pointers; they are downloaded on their own':                                                    'Die Modelle von AI-on-the-edge erkennen Ziffern und Zeiger; sie werden von selbst heruntergeladen',
     'There are no settings yet; this wizard sets up the basics in a few steps':                                                                            'Es gibt noch keine Einstellungen; dieser Assistent richtet die Grundlagen in wenigen Schritten ein',
+    'This wizard goes through the basics once more; your meters stay as they are':                                                                         'Dieser Assistent geht die Grundlagen noch einmal durch; deine Zähler bleiben, wie sie sind',
     'Updates of the recognition models':                                                                                                                   'Updates der Erkennungsmodelle',
     Welcome:                                                                                                                                               'Willkommen',
     'Welcome to Meter Reader':                                                                                                                             'Willkommen bei Meter Reader',

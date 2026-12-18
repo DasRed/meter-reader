@@ -33,6 +33,8 @@ Gibt es im Config-Ordner noch keine `settings.yaml`, führt jede Seite zum Einri
 
 Mit **Einrichtung abschließen** schreibt meter-reader die `settings.yaml` und führt dich zum ersten Zähler. Zeitplan und MQTT sind bis dahin aus.
 
+Auf der Seite **System** startest du den Assistenten mit **Einrichtungsassistent erneut starten** noch einmal. Er zeigt dann die aktuellen Einstellungen, **Abbrechen** führt ohne Änderung zurück. Zähler, Ablesungen und Bilder bleiben unverändert.
+
 ## Einstellungsdatei
 
 Die Weboberfläche schreibt alle Einstellungen nach `settings.yaml`. Du kannst die Datei auch von Hand bearbeiten; Kommentare bleiben beim Speichern erhalten. Nach einer Änderung von Hand startest du den Container neu.

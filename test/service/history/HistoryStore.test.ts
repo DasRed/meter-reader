@@ -41,6 +41,36 @@ describe('HistoryStore', () => {
         history.close();
     });
 
+    it('deletes single readings and falls back to the newest accepted value left', () => {
+        const history = new HistoryStore(directory);
+        const result  = {error: null, errorValues: {}, rate: null, recognized: null, text: null};
+        const add     = (minute: number, value: number, status: ReadingStatusEnum): number => history.add({
+            alignment:   null,
+            durationMs:  10,
+            error:       null,
+            errorValues: {},
+            image:       `water-${minute}`,
+            meterId:     'water',
+            regions:     [],
+            registers:   [{...result, registerId: 'value', status, value}],
+            status,
+            time:        new Date(Date.UTC(2026, 11, 17, 10, minute)).toISOString(),
+        }).id;
+        const first   = add(0, 100, ReadingStatusEnum.OK);
+        add(1, 100, ReadingStatusEnum.REJECTED);
+        const wrong   = add(2, 900, ReadingStatusEnum.OK);
+        history.setState({meterId: 'water', registerId: 'value', rejectedText: null, rejections: 0, time: '2026-12-17T10:02:00.000Z', value: 900});
+
+        expect(history.deleteReadings('water', [wrong, 4711])).toEqual(['water-2']);
+        expect(history.getState('water', 'value')).toEqual({meterId: 'water', registerId: 'value', rejectedText: null, rejections: 0, time: '2026-12-17T10:00:00.000Z', value: 100});
+        expect(history.getReadings('water', 10)).toHaveLength(2);
+        expect(history.deleteReadings('other', [first])).toEqual([]);
+        expect(history.deleteReadings('water', [])).toEqual([]);
+        history.deleteReadings('water', [first]);
+        expect(history.getState('water', 'value')).toBeNull();
+        history.close();
+    });
+
     it('thins out long series and deletes old readings per meter', () => {
         const history = new HistoryStore(directory);
         const result  = {error: null, errorValues: {}, rate: null, recognized: null, text: null};

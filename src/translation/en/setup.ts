@@ -1,6 +1,7 @@
 export default {
     'Almost done: after this step you add your first meter and draw the regions of its digits':                                                            'Almost done: after this step you add your first meter and draw the regions of its digits',
     Back:                                                                                                                                                  'Back',
+    Cancel:                                                                                                                                                'Cancel',
     'Connection to Home Assistant via MQTT':                                                                                                               'Connection to Home Assistant via MQTT',
     'Connects once and sends nothing':                                                                                                                     'Connects once and sends nothing',
     'Every reading stores the camera picture and the processed picture, so you can check the result later':                                                'Every reading stores the camera picture and the processed picture, so you can check the result later',
@@ -22,6 +23,7 @@ export default {
     'The broker accepted the connection':                                                                                                                  'The broker accepted the connection',
     'The models of AI-on-the-edge recognize the digits and pointers; they are downloaded on their own':                                                    'The models of AI-on-the-edge recognize the digits and pointers; they are downloaded on their own',
     'There are no settings yet; this wizard sets up the basics in a few steps':                                                                            'There are no settings yet; this wizard sets up the basics in a few steps',
+    'This wizard goes through the basics once more; your meters stay as they are':                                                                         'This wizard goes through the basics once more; your meters stay as they are',
     'Updates of the recognition models':                                                                                                                   'Updates of the recognition models',
     Welcome:                                                                                                                                               'Welcome',
     'Welcome to Meter Reader':                                                                                                                             'Welcome to Meter Reader',

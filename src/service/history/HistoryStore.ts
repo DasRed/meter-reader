@@ -93,6 +93,44 @@ export default class HistoryStore {
         this.database.prepare('DELETE FROM register_state WHERE meter_id = ? AND register_id = ?').run(meterId, registerId);
     }
 
+    /**
+     * Removes single readings of a meter and returns the image names they had. A last value that came from one of them
+     * falls back to the newest accepted value left; nothing is sent anywhere.
+     */
+    deleteReadings(meterId: string, ids: number[]): string[] {
+        const placeholders = ids.map(() => '?').join(', ');
+        const rows         = ids.length === 0 ? [] : this.database.prepare(`SELECT time, image FROM reading WHERE meter_id = ? AND id IN (${placeholders})`).all(meterId, ...ids) as {image: string | null; time: string}[];
+        if (rows.length === 0) {
+            return [];
+        }
+
+        this.database.prepare(`DELETE FROM reading WHERE meter_id = ? AND id IN (${placeholders})`).run(meterId, ...ids);
+
+        const times  = new Set(rows.map((row) => row.time));
+        const states = this.database.prepare('SELECT register_id AS "registerId", time FROM register_state WHERE meter_id = ?').all(meterId) as {registerId: string; time: string}[];
+        for (const state of states.filter((entry) => times.has(entry.time))) {
+            const newest = this.database.prepare(`
+                SELECT reading.time AS time, json_extract(entry.value, '$.value') AS value
+                FROM reading, json_each(reading.registers) AS entry
+                WHERE reading.meter_id = ?
+                  AND json_extract(entry.value, '$.registerId') = ?
+                  AND json_extract(entry.value, '$.value') IS NOT NULL
+                  AND json_extract(entry.value, '$.status') IN ('ok', 'manual')
+                ORDER BY reading.time DESC
+                LIMIT 1
+            `).get(meterId, state.registerId) as {time: string; value: number} | undefined;
+
+            if (newest === undefined) {
+                this.deleteRegister(meterId, state.registerId);
+            }
+            else {
+                this.setState({meterId, registerId: state.registerId, rejectedText: null, rejections: 0, time: newest.time, value: newest.value});
+            }
+        }
+
+        return rows.filter((row) => row.image !== null).map((row) => row.image as string);
+    }
+
     /** Removes the readings of a meter older than the given time and returns the image names they had. */
     deleteOlderThan(meterId: string, time: string): string[] {
         const images = this.database.prepare('SELECT image FROM reading WHERE meter_id = ? AND time < ? AND image IS NOT NULL').all(meterId, time) as {image: string}[];

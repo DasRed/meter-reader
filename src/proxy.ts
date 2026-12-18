@@ -16,10 +16,9 @@ export function proxy(request: NextRequest): NextResponse {
         });
     }
 
-    const done    = SetupState.done(configPath);
-    const inSetup = request.nextUrl.pathname === SETUP;
-    if (done === inSetup) {
-        return NextResponse.redirect(new URL(done ? '/' : SETUP, request.url));
+    // the wizard stays reachable afterwards, it can be run again from the page System
+    if (SetupState.done(configPath) === false && request.nextUrl.pathname !== SETUP) {
+        return NextResponse.redirect(new URL(SETUP, request.url));
     }
 
     return NextResponse.next();

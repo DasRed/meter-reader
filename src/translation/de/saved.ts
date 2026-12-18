@@ -6,6 +6,7 @@ export default {
     done:               'Gespeichert',
     model:              'Modell installiert',
     read:               'Zähler abgelesen',
+    'readings deleted': 'Ablesungen gelöscht',
     register:           'Zählwerk hinzugefügt, zeichne jetzt seine Bereiche auf dem Bild',
     'register removed': 'Zählwerk entfernt',
     settings:           'Einstellungen gespeichert',

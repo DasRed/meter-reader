@@ -1,3 +1,4 @@
+import deleteReadings from '@/action/deleteReadings';
 import readMeterNow from '@/action/readMeterNow';
 import setMeterValue from '@/action/setMeterValue';
 import HistoryChart from '@/component/meter/HistoryChart';
@@ -5,6 +6,7 @@ import MeterHeader from '@/component/meter/MeterHeader';
 import ReadingError from '@/component/meter/ReadingError';
 import ReadingPicture from '@/component/meter/ReadingPicture';
 import StatusBadge from '@/component/meter/StatusBadge';
+import ConfirmButton from '@/component/ui/ConfirmButton';
 import Notice from '@/component/ui/Notice';
 import Section from '@/component/ui/Section';
 import SubmitButton from '@/component/ui/SubmitButton';
@@ -13,7 +15,7 @@ import MeterDecimals from '@/service/reading/MeterDecimals';
 import JPEGSize from '@/service/ui/JPEGSize';
 import RegisterName from '@/service/ui/RegisterName';
 import ValueFormat from '@/service/ui/ValueFormat';
-import {IconCamera} from '@tabler/icons-react';
+import {IconCamera, IconTrash} from '@tabler/icons-react';
 import type {Metadata} from 'next';
 import {getFormatter, getLocale, getTranslations} from 'next-intl/server';
 import Link from 'next/link';
@@ -143,38 +145,48 @@ export default async function MeterPage({params, searchParams}: PagePropsInterfa
                     ))}
                 </Section>
             </div>
-            <Section index={3} title={t('Readings')} wide>
-                <div className="table-wrap">
-                    <table className="table">
-                        <thead>
-                            <tr>
-                                <th>{t('Time')}</th>
-                                <th>{t('Status')}</th>
-                                <th>{t('Read')}</th>
-                                <th>{t('Value')}</th>
-                                <th>{t('Per minute')}</th>
-                                <th>{t('Note')}</th>
-                                <th>{t('Picture')}</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {readings.map((entry) => (
-                                <tr key={entry.id}>
-                                    <td className="mono small">{dateTime(entry.time)}</td>
-                                    <td><StatusBadge status={entry.status}/></td>
-                                    <td className="mono">{entry.registers.map((result) => <div key={result.registerId}>{prefix(result.registerId)}{result.text ?? '–'}</div>)}</td>
-                                    <td className="mono">{entry.registers.map((result) => <div key={result.registerId}>{prefix(result.registerId)}{ValueFormat.format(result.value, byId.get(result.registerId)?.decimals ?? 0, locale)}</div>)}</td>
-                                    <td className="mono small">{entry.registers.map((result) => <div key={result.registerId}>{result.rate === null ? '–' : result.rate.toFixed(4)}</div>)}</td>
-                                    <td className="small">
-                                        <ReadingError error={entry.error} values={entry.errorValues}/>
-                                        {entry.registers.filter((result) => result.error !== null).map((result) => <div key={result.registerId}>{prefix(result.registerId)}<ReadingError error={result.error} values={result.errorValues}/></div>)}
-                                    </td>
-                                    <td>{entry.image === null ? null : <Link className="small" href={`/meters/${id}?reading=${entry.id}`}>{t('Show')}</Link>}</td>
+            <Section id="readings" index={3} title={t('Readings')} description={t('Deleted readings only leave meter-reader, Home Assistant keeps its values')} wide>
+                <form action={deleteReadings} className="stack">
+                    <input type="hidden" name="meterId" value={id}/>
+                    <div className="table-wrap">
+                        <table className="table">
+                            <thead>
+                                <tr>
+                                    <th aria-label={t('Select')}/>
+                                    <th>{t('Time')}</th>
+                                    <th>{t('Status')}</th>
+                                    <th>{t('Read')}</th>
+                                    <th>{t('Value')}</th>
+                                    <th>{t('Per minute')}</th>
+                                    <th>{t('Note')}</th>
+                                    <th>{t('Picture')}</th>
                                 </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
+                            </thead>
+                            <tbody>
+                                {readings.map((entry) => (
+                                    <tr key={entry.id}>
+                                        <td><input type="checkbox" name="readingId" value={entry.id} aria-label={t('Select reading of {time}', {time: dateTime(entry.time)})}/></td>
+                                        <td className="mono small">{dateTime(entry.time)}</td>
+                                        <td><StatusBadge status={entry.status}/></td>
+                                        <td className="mono">{entry.registers.map((result) => <div key={result.registerId}>{prefix(result.registerId)}{result.text ?? '–'}</div>)}</td>
+                                        <td className="mono">{entry.registers.map((result) => <div key={result.registerId}>{prefix(result.registerId)}{ValueFormat.format(result.value, byId.get(result.registerId)?.decimals ?? 0, locale)}</div>)}</td>
+                                        <td className="mono small">{entry.registers.map((result) => <div key={result.registerId}>{result.rate === null ? '–' : result.rate.toFixed(4)}</div>)}</td>
+                                        <td className="small">
+                                            <ReadingError error={entry.error} values={entry.errorValues}/>
+                                            {entry.registers.filter((result) => result.error !== null).map((result) => <div key={result.registerId}>{prefix(result.registerId)}<ReadingError error={result.error} values={result.errorValues}/></div>)}
+                                        </td>
+                                        <td>{entry.image === null ? null : <Link className="small" href={`/meters/${id}?reading=${entry.id}`}>{t('Show')}</Link>}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                    {readings.length === 0 ? null : (
+                        <div className="cluster">
+                            <ConfirmButton question={t('Delete the selected readings with their pictures?')}><IconTrash size={16} stroke={1.75} aria-hidden="true"/>{t('Delete selected')}</ConfirmButton>
+                        </div>
+                    )}
+                </form>
             </Section>
             <Section index={4} title={t('Set value by hand')} description={t('Becomes the base for the plausibility check, for example after installing')}>
                 <form id="value" action={setMeterValue} className="cluster" style={{flexWrap: 'nowrap', maxWidth: several ? '44rem' : '32rem'}}>

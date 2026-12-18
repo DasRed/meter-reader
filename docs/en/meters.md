@@ -12,7 +12,7 @@ On the start page choose **Add meter** and enter name, id, kind and snapshot URL
 
 Every meter has three pages:
 
-- **Overview**: current value of every register, last reading, picture with the recognised positions, a chart over the whole kept period and all readings with their picture. Here you also read right away or set the value by hand.
+- **Overview**: current value of every register, last reading, picture with the recognised positions, a chart over the whole kept period and the latest readings with their picture, which you can also delete. Here you also read right away or set the value by hand.
 - **Picture and regions**: orientation, boxes and references with live preview.
 - **Settings**: all other values, grouped in sections. Under **General** you also set how long the readings are kept: 30 days by default, 3 to 365 are possible. Older ones are deleted with their pictures.
 
@@ -91,6 +91,10 @@ Every register has these settings on its own:
 | Last digit turns continuously        | off     | for meters whose roll before the first pointer turns along instead of jumping |
 
 The plausibility of a register and the section Home Assistant are explained in [Plausibility](plausibility.md) and [Home Assistant](home-assistant.md).
+
+## Delete readings
+
+In the table **Readings** of the overview, choose wrong readings and remove them with **Delete selected**, together with their pictures. This only affects meter-reader: Home Assistant gets nothing and keeps its values and its history. If the current value of a register came from a deleted reading, the newest accepted value left applies again. It is the base of the next plausibility check.
 
 ## Set the value by hand
 

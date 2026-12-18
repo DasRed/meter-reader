@@ -8,6 +8,7 @@ import getRuntime from '@/lib/getRuntime';
 import SettingsFormSections from '@/service/form/SettingsFormSections';
 import type {Metadata} from 'next';
 import {getFormatter, getTranslations} from 'next-intl/server';
+import Link from 'next/link';
 
 interface PagePropsInterface {
     searchParams: Promise<{error?: string; saved?: string}>;
@@ -60,6 +61,9 @@ export default async function SystemPage({searchParams}: PagePropsInterface): Pr
                         </div>
                     ))}
                 </dl>
+                <div className="cluster">
+                    <Link className="button" href="/setup">{t('Run the setup wizard again')}</Link>
+                </div>
             </Section>
             <form action={saveSettingsSections} className="form">
                 <input type="hidden" name="form" value="general"/>

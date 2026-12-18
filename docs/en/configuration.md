@@ -33,6 +33,8 @@ As long as there is no `settings.yaml` in the config folder, every page leads to
 
 **Finish setup** writes `settings.yaml` and takes you to your first meter. Until then the scheduler and MQTT are off.
 
+On the page **System**, **Run the setup wizard again** starts the wizard once more. It then shows the current settings, and **Cancel** goes back without a change. Meters, readings and pictures stay as they are.
+
 ## Settings file
 
 The web UI writes all settings to `settings.yaml`. You can edit the file by hand too; comments are kept when it is saved. Restart the container after a change by hand.

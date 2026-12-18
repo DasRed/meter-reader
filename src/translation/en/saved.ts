@@ -6,6 +6,7 @@ export default {
     done:               'Saved',
     model:              'Model installed',
     read:               'Meter read',
+    'readings deleted': 'Readings deleted',
     register:           'Register added, now draw its regions on the picture',
     'register removed': 'Register removed',
     settings:           'Settings saved',

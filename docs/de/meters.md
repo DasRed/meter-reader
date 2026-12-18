@@ -12,7 +12,7 @@ Auf der Startseite **Zähler hinzufügen** wählen und Name, ID, Art und Snapsho
 
 Jeder Zähler hat drei Seiten:
 
-- **Übersicht**: aktueller Wert jedes Zählwerks, letzte Ablesung, Bild mit den erkannten Stellen, Diagramm über den ganzen aufbewahrten Zeitraum und alle Ablesungen mit Bild. Hier liest du auch sofort ab oder setzt den Wert von Hand.
+- **Übersicht**: aktueller Wert jedes Zählwerks, letzte Ablesung, Bild mit den erkannten Stellen, Diagramm über den ganzen aufbewahrten Zeitraum und die letzten Ablesungen mit Bild, die du auch löschen kannst. Hier liest du auch sofort ab oder setzt den Wert von Hand.
 - **Bild und Bereiche**: Ausrichtung, Rahmen und Referenzen mit Live-Vorschau.
 - **Einstellungen**: alle übrigen Werte, nach Abschnitten gegliedert. Unter **Allgemein** legst du auch fest, wie lange die Ablesungen bleiben: Standard 30 Tage, 3 bis 365 sind möglich. Ältere werden mit ihren Bildern gelöscht.
 
@@ -91,6 +91,10 @@ Jedes Zählwerk hat diese Einstellungen für sich:
 | Letzte Ziffer dreht stufenlos| aus      | Für Zähler, deren Rolle vor dem ersten Zeiger mitläuft statt zu springen       |
 
 Die Plausibilität eines Zählwerks und den Abschnitt Home Assistant erklären [Plausibilität](plausibility.md) und [Home Assistant](home-assistant.md).
+
+## Ablesungen löschen
+
+In der Tabelle **Ablesungen** der Übersicht wählst du falsche Ablesungen aus und löschst sie mit **Ausgewählte löschen**, samt ihren Bildern. Das betrifft nur meter-reader: Home Assistant bekommt nichts geschickt und behält seine Werte und seinen Verlauf. Stammte der aktuelle Wert eines Zählwerks aus einer gelöschten Ablesung, gilt wieder der neueste übrige akzeptierte Wert. Er ist die Grundlage der nächsten Plausibilitätsprüfung.
 
 ## Wert von Hand setzen
 

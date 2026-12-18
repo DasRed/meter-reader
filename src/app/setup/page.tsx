@@ -4,8 +4,10 @@ import SetupWizard from '@/component/setup/SetupWizard';
 import Notice from '@/component/ui/Notice';
 import getRuntime from '@/lib/getRuntime';
 import SetupFormSections from '@/service/form/SetupFormSections';
+import SetupState from '@/service/settings/SetupState';
 import type {Metadata} from 'next';
 import {getTranslations} from 'next-intl/server';
+import Link from 'next/link';
 
 interface PagePropsInterface {
     searchParams: Promise<{error?: string}>;
@@ -20,9 +22,12 @@ export default async function SetupPage({searchParams}: PagePropsInterface): Pro
     const runtime = getRuntime();
     const t       = await getTranslations('setup');
     const values  = await runtime.settings.get();
-    // the wizard suggests MQTT and the schedule; both stay off until it is finished
-    values.general.schedulerEnabled = true;
-    values.mqtt.enabled             = true;
+    const again   = SetupState.done(runtime.config.configPath);
+    // the first run suggests MQTT and the schedule, both stay off until it is finished; a later run shows the current settings
+    if (again === false) {
+        values.general.schedulerEnabled = true;
+        values.mqtt.enabled             = true;
+    }
 
     const intros: Record<string, React.ReactNode> = {
         mqtt:    (
@@ -47,7 +52,7 @@ export default async function SetupPage({searchParams}: PagePropsInterface): Pro
                     <h2>{t('Welcome to Meter Reader')}</h2>
                 </header>
                 <div className="section-body">
-                    <p className="lead">{t('There are no settings yet; this wizard sets up the basics in a few steps')}</p>
+                    <p className="lead">{again ? t('This wizard goes through the basics once more; your meters stay as they are') : t('There are no settings yet; this wizard sets up the basics in a few steps')}</p>
                     <ul className="arrow-list">
                         <li>{t('Connection to Home Assistant via MQTT')}</li>
                         <li>{t('How long pictures and readings are kept')}</li>
@@ -75,6 +80,7 @@ export default async function SetupPage({searchParams}: PagePropsInterface): Pro
                     <span className="eyebrow">Meter Reader</span>
                     <h1>{t('Setup')}</h1>
                 </div>
+                {again ? <Link className="button" href="/system">{t('Cancel')}</Link> : null}
             </div>
             <Notice error={error}/>
             <SetupWizard steps={steps}/>

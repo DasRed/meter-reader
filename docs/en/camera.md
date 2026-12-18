@@ -29,87 +29,222 @@ This is the recommended way. ESPHome switches the flash on for every picture by 
 ### Create the device
 
 1. In Home Assistant install and start the add-on **ESPHome Device Builder**.
-2. Choose **New Device**, give it a name such as `meter-camera` and pick ESP32 as type.
+2. Choose **New Device**, give it a name such as `meter-camera` and pick ESP32 as type. The name has to match `name` under `substitutions`.
 3. The first install goes over USB: connect the ESP32-CAM with the adapter and choose **Install** and **Plug into this computer** in the Device Builder. On the AI-Thinker board GPIO0 has to be on GND while powering up; the programming board does that with its button.
 4. All later updates go over Wi-Fi (OTA).
 
 ### Configuration
 
-Replace the YAML of the device with this template and adjust name and Wi-Fi:
+Replace the YAML of the device with this template. Under `substitutions` at the top you set name, resolution, picture quality and flash; nothing below needs a change.
 
 ```yaml
-esphome:
+# ESPHome configuration: ESP32-CAM (AI-Thinker) at the meter.
+# Delivers pictures only: snapshot with flash on port 8081, live stream on port 8080.
+# meter-reader does the recognition.
+
+substitutions:
   name: meter-camera
+  friendly_name: Meter camera
+  resolution: 1600x1200  # 800x600 is enough for large digits and needs less memory
+  jpeg_quality: "6"      # 6 = best quality, 63 = worst
+  capture_delay: 2s      # wait after flash on until the picture
+  flash_default: "27"    # flash brightness in %, 0 = off
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  min_version: 2026.11.0 # needed for capture_delay and on_capture_*
 
 esp32:
   board: esp32cam
+  framework:
+    type: esp-idf
 
+# The AI-Thinker has 4 MB PSRAM (quad). The camera keeps its frame buffer there.
 psram:
+  mode: quad
+  speed: 40MHz           # conservative, stability before speed
 
 logger:
+  level: INFO
 
 api:
+  encryption:
+    key: !secret meter_camera_api_key
 
 ota:
   - platform: esphome
+    encryption: {}       # uses the same key as the API
 
 wifi:
   ssid: !secret wifi_ssid
   password: !secret wifi_password
+  power_save_mode: none  # no modem sleep, steadier connection
+  # A fixed IP is handy for meter-reader. A DHCP reservation in the router works too.
+  # manual_ip:
+  #   static_ip: 192.168.1.50
+  #   gateway: 192.168.1.1
+  #   subnet: 255.255.255.0
+  #   dns1: 192.168.1.1
+  ap:
+    ssid: "${name} Fallback"
+    password: !secret meter_camera_ap_password
 
+captive_portal:
+
+# ---------------------------------------------------------------- camera
 i2c:
   - id: camera_i2c
     sda: GPIO26
     scl: GPIO27
-
-# flash LED of the AI-Thinker board
-output:
-  - platform: ledc
-    id: flash_led
-    pin: GPIO4
-    frequency: 5kHz
+    scan: false
 
 esp32_camera:
-  name: Meter camera
+  id: cam
+  name: Camera
+  i2c_id: camera_i2c
   external_clock:
     pin: GPIO0
     frequency: 20MHz
-  i2c_id: camera_i2c
   data_pins: [GPIO5, GPIO18, GPIO19, GPIO21, GPIO36, GPIO39, GPIO34, GPIO35]
   vsync_pin: GPIO25
   href_pin: GPIO23
   pixel_clock_pin: GPIO22
   power_down_pin: GPIO32
-  resolution: 1600x1200
-  jpeg_quality: 10
-  idle_framerate: 0 fps
-  # flash only for a single picture, with time for the exposure
-  capture_delay: 2s
+
+  resolution: ${resolution}
+  jpeg_quality: ${jpeg_quality}
+  frame_buffer_count: 1
+  frame_buffer_location: PSRAM
+  max_framerate: 5 fps
+  idle_framerate: 0.1 fps
+
+  # Flash only for single pictures (snapshot port, picture in Home Assistant):
+  # on, wait until the exposure has settled, take the picture, off.
+  capture_delay: ${capture_delay}
   on_capture_start:
-    - output.set_level:
-        id: flash_led
-        level: 50%
+    - if:
+        condition:
+          lambda: 'return id(flash_brightness).state > 0;'
+        then:
+          - light.turn_on:
+              id: flash
+              brightness: !lambda 'return id(flash_brightness).state / 100.0f;'
+              transition_length: 0s
   on_capture_end:
-    - output.turn_off: flash_led
+    - light.turn_off:
+        id: flash
+        transition_length: 0s
 
 esp32_camera_web_server:
+  - port: 8080
+    mode: stream         # live picture for aiming (no flash)
   - port: 8081
-    mode: snapshot
+    mode: snapshot       # single picture with flash, fetched by meter-reader
+
+# ---------------------------------------------------------------- flash LED
+output:
+  - platform: ledc
+    id: flash_output
+    pin: GPIO4
+    channel: 2           # channels 0/1 are used by the camera clock
+
+light:
+  - platform: monochromatic
+    id: flash
+    name: Flash
+    output: flash_output
+    restore_mode: ALWAYS_OFF
+    default_transition_length: 0s
+
+number:
+  - platform: template
+    id: flash_brightness
+    name: Snapshot flash brightness
+    icon: mdi:flash
+    entity_category: config
+    unit_of_measurement: "%"
+    min_value: 0
+    max_value: 100
+    step: 5
+    initial_value: ${flash_default}
+    restore_value: true
+    optimistic: true
+
+# Red LED on the back (GPIO33, inverted) shows Wi-Fi and API problems
+status_led:
+  pin:
+    number: GPIO33
+    inverted: true
+
+# ---------------------------------------------------------------- diagnostics
+# Helps with instability: the reset reason shows a brownout, for example, right away.
+debug:
+  update_interval: 60s
+
+text_sensor:
+  - platform: debug
+    reset_reason:
+      name: Reset reason
+  - platform: wifi_info
+    ip_address:
+      name: IP address
+
+sensor:
+  - platform: wifi_signal
+    name: Wi-Fi signal
+    update_interval: 60s
+  - platform: uptime
+    name: Uptime
+  - platform: debug
+    free:
+      name: Free heap
+    block:
+      name: Largest free block
+
+button:
+  - platform: restart
+    name: Restart
+  - platform: safe_mode
+    name: Restart (safe mode)
 ```
 
-The snapshot URL for meter-reader is then `http://<camera-ip>:8081/`.
+The values for `!secret` live in the `secrets.yaml` of the Device Builder (**Secrets** at the top right):
+
+```yaml
+wifi_ssid: "MyWiFi"
+wifi_password: "secret"
+meter_camera_api_key: "…"        # 32 bytes base64, for example: openssl rand -base64 32
+meter_camera_ap_password: "atleast8"
+```
+
+When you create the device in the Device Builder, it generates the API key itself and writes it into the YAML. You can keep that one.
+
+### What the configuration does
+
+- **Two ports**: `http://<camera-ip>:8080/` serves a live stream without flash. Open it in the browser while you aim and focus the camera. On port 8081 every request returns a single picture with flash. That is the URL for meter-reader: `http://<camera-ip>:8081/`.
+- **Flash per picture**: `on_capture_start` turns the LED on, `capture_delay` waits until the exposure has settled, `on_capture_end` turns it off again. The LED only lights for a few seconds per reading and does not get hot.
+- **Flash brightness without reflashing**: the entity **Snapshot flash brightness** shows up in Home Assistant under configuration. Set the brightness there in steps of 5 %, 0 turns the flash off. The value survives a restart. `flash_default` is only the start value on the first flash.
+- **PSRAM and frame buffer**: at 1600×1200 a picture does not fit into the internal memory. `frame_buffer_location: PSRAM` and a single buffer keep the camera stable. `speed: 40MHz` is slower than possible but more reliable.
+- **LEDC channel 2**: the camera uses channels 0 and 1 for its clock. Without `channel: 2` the flash flickers or the picture stays black.
+- **Wi-Fi**: `power_save_mode: none` keeps the connection awake so meter-reader reaches the camera at any time. If it finds no Wi-Fi, it opens the fallback hotspot `<name> Fallback` after a minute, where you set the credentials again.
+- **Fixed address**: meter-reader calls the camera by its IP. Give it a fixed address, either with `manual_ip` or as a DHCP reservation in the router.
+- **Status LED**: the red LED on the back blinks while Wi-Fi or API are not connected.
+- **Diagnostics**: **Reset reason**, **Wi-Fi signal**, **Uptime**, **Free heap** and **Largest free block** appear as entities in Home Assistant. If the uptime keeps dropping to zero and the reset reason reports a brownout, the power supply is too weak. If the free memory keeps shrinking, a smaller resolution helps.
+- **Restart buttons**: **Restart** restarts the camera, **Restart (safe mode)** starts without camera and flash, only with Wi-Fi and OTA. That helps when a configuration keeps crashing the camera.
 
 > [!NOTE]
-> `capture_delay`, `on_capture_start` and `on_capture_end` only exist in newer ESPHome versions. If the Device Builder reports them as unknown, update the add-on. With older versions you can define the flash LED as a `light` and keep it on at low level, which is worse for the LED though.
+> `capture_delay`, `on_capture_start` and `on_capture_end` exist from ESPHome 2026.11 on. With `min_version` the Device Builder stops on an older version with a clear message. Then update the add-on.
 
 Configuration tips:
 
-- **Flash brightness**: 50 % is usually enough. Full power makes the LED hot and strengthens reflections.
-- **Exposure**: if the flash is the only light, `aec_mode: manual` with a fixed `aec_value` gives more even pictures than the automatic. Try values between 200 and 600.
-- **Resolution**: 1600×1200 gives the most pixels per digit. If the camera does not start with it, PSRAM or power is missing.
+- **Flash brightness**: start with 25 to 30 %. Full power makes the LED hot and strengthens reflections.
+- **Exposure**: if the flash is the only light, `aec_mode: manual` with a fixed `aec_value` gives more even pictures than the automatic. Try values between 200 and 600. Then you can lower `capture_delay` to 500 ms.
+- **Resolution**: 1600×1200 gives the most pixels per digit. If the camera does not start with it, PSRAM or power is missing. 800×600 is enough when the counter fills a large part of the picture.
+- **Picture quality**: `jpeg_quality: "6"` gives the sharpest edges. If memory runs short, use 10 to 12.
 - **Rotate and mirror** in meter-reader. `vertical_flip` and `horizontal_mirror` in ESPHome work too but are not needed.
 
-Home Assistant finds the camera after flashing and adds a camera entity. meter-reader does not need it, but it does no harm either.
+Home Assistant finds the camera after flashing and adds the device with camera, flash and the diagnostic entities. meter-reader only needs the snapshot URL of it.
 
 ## Option 2: Tasmota
 

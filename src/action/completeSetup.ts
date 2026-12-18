@@ -6,7 +6,7 @@ import FormReader from '@/service/form/FormReader';
 import SetupFormSections from '@/service/form/SetupFormSections';
 import {revalidatePath} from 'next/cache';
 
-// the last step of the wizard: writes settings.yaml for the first time
+// the last step of the wizard: writes settings.yaml, the first time or again
 export default async function completeSetup(data: FormData): Promise<void> {
     let meters = 0;
     try {
@@ -25,5 +25,5 @@ export default async function completeSetup(data: FormData): Promise<void> {
     }
 
     revalidatePath('/', 'layout');
-    redirectWith(meters === 0 ? '/meters/new' : '/', {saved: 'setup'});
+    redirectWith(meters === 0 ? '/meters/new' : '/', {saved: meters === 0 ? 'setup' : 'settings'});
 }
