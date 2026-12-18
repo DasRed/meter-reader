@@ -1,3 +1,9 @@
+## [1.1.0](https://github.com/dasred/meter-reader/compare/v1.0.1...v1.1.0) (2026-12-18)
+
+### Features
+
+* multimeter ([1c85937](https://github.com/dasred/meter-reader/commit/1c85937aeaed518ba94e3a08dc2d68159a1f62ad))
+
 ## [1.0.1](https://github.com/dasred/meter-reader/compare/v1.0.0...v1.0.1) (2026-12-17)
 
 ### Bug Fixes
