@@ -6,7 +6,7 @@ import ObjectMerger from '@/service/settings/ObjectMerger';
 import SettingsDefaults from '@/service/settings/SettingsDefaults';
 import YAMLDocumentSync from '@/service/settings/YAMLDocumentSync';
 import {EventEmitter} from 'node:events';
-import {access, mkdir, readFile, rename, writeFile} from 'node:fs/promises';
+import {mkdir, readFile, rename, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {isMap, isScalar, parse, parseDocument} from 'yaml';
 
@@ -67,10 +67,6 @@ export default class SettingsStore extends EventEmitter<{change: [SettingsInterf
     protected static normalize(raw: unknown): SettingsInterface {
         const settings   = ObjectMerger.merge(SettingsDefaults.settings(), raw);
         settings.version = SettingsDefaults.VERSION;
-        // version 2 had the entity id in the template, now it is on every register
-        delete (settings.meterDefaults.homeAssistant as unknown as Record<string, unknown>).entityId;
-        // up to version 3 the days were the same for all meters, now every meter has its own
-        delete (settings.general as unknown as Record<string, unknown>).historyDays;
         settings.meters  = (Array.isArray(settings.meters) ? settings.meters : []).map((meter) => SettingsDefaults.meter(settings, meter.id, meter.name, meter.kind, meter));
 
         return settings;
@@ -101,7 +97,7 @@ export default class SettingsStore extends EventEmitter<{change: [SettingsInterf
         this.existing = true;
     }
 
-    /** settings.yaml, or settings.json of version 1 which is converted once. */
+    /** settings.yaml, null when there is none yet. */
     protected async read(): Promise<unknown> {
         try {
             return parse(await readFile(this.file, 'utf8')) as unknown;
@@ -111,23 +107,9 @@ export default class SettingsStore extends EventEmitter<{change: [SettingsInterf
                 throw new Error(`The settings file ${this.file} cannot be read: ${error instanceof Error ? error.message : String(error)}`, {cause: error});
             }
         }
+        this.logger.info(`No settings file yet, the setup wizard creates ${this.file}`);
 
-        const legacy = path.join(this.directory, 'settings.json');
-        try {
-            await access(legacy);
-        }
-        catch {
-            this.logger.info(`No settings file yet, the setup wizard creates ${this.file}`);
-
-            return null;
-        }
-
-        const raw = JSON.parse(await readFile(legacy, 'utf8')) as Record<string, unknown>;
-        await this.persist(SettingsStore.normalize(raw));
-        await rename(legacy, `${legacy}.migrated`);
-        this.logger.info(`Converted ${legacy} to ${this.file}`);
-
-        return parse(await readFile(this.file, 'utf8')) as unknown;
+        return null;
     }
 
     /** Changes the settings in one step; concurrent updates run one after another. The first update creates the file. */

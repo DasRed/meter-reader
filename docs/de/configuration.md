@@ -111,8 +111,6 @@ Bilder und Ablesungen rotieren, es wächst nichts unbegrenzt:
 - Jede Ablesung speichert das Kamerabild und das bearbeitete Bild unter `images/<zähler>/`. Sind mehr als `general.imagesKept` vorhanden, wird das älteste Paar gelöscht. Das stellst du im Assistenten und auf der Seite System ein.
 - Ablesungen, die älter als `historyDays` des Zählers sind, werden einmal pro Stunde aus der Datenbank gelöscht, zusammen mit ihren Bildern. Standard sind 30 Tage, erlaubt sind 3 bis 365. Das stellst du je Zähler in seinen Einstellungen unter **Allgemein** ein.
 
-Ältere Versionen hatten `general.historyDays` für alle Zähler. Der Wert wird beim ersten Start entfernt, jeder Zähler bekommt danach seine eigenen 30 Tage, bis du es änderst.
-
 ## Datenbank
 
 `meter-reader.sqlite` ist eine SQLite-Datenbank, die in Node.js eingebaut ist. Sie enthält, was sich bei jeder Ablesung ändert und deshalb nicht in die Einstellungsdatei gehört:

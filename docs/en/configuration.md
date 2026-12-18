@@ -111,8 +111,6 @@ Pictures and readings rotate, nothing grows without limit:
 - Every reading stores the camera picture and the processed picture in `images/<meter>/`. When there are more than `general.imagesKept`, the oldest pair is deleted. You set this in the wizard and on the page System.
 - Readings older than the meter's `historyDays` are deleted from the database once per hour, together with their pictures. The default is 30 days, 3 to 365 are allowed. You set it per meter in its settings under **General**.
 
-Older versions had `general.historyDays` for all meters. It is removed on the first start; afterwards every meter keeps its own 30 days until you change it.
-
 ## Database
 
 `meter-reader.sqlite` is a SQLite database, built into Node.js. It holds what changes with every reading and therefore does not belong in the settings file:

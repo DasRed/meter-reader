@@ -66,60 +66,11 @@ describe('SettingsStore', () => {
         expect(settings.meters[0].source.intervalSeconds).toBe(300);
     });
 
-    it('turns value, plausibility and entity id of a version 2 meter into its first register', async () => {
-        writeFileSync(path.join(directory, 'settings.yaml'), [
-            'version: 2',
-            'meterDefaults:',
-            '  homeAssistant:',
-            '    entityId: ""',
-            'meters:',
-            '  - id: wasserzaehler',
-            '    name: Wasser',
-            '    kind: water',
-            '    value: {decimalShift: -3}',
-            '    plausibility: {maxRate: 0.5}',
-            '    homeAssistant: {entityId: wasserzahler_value, precision: 3}',
-            '    recognition:',
-            '      regions:',
-            '        - {id: a, name: dig1, kind: digit, x: 1, y: 2, width: 3, height: 4, counterClockwise: false}',
-            '',
-        ].join('\n'));
-        const settings = store();
-        const meter    = (await settings.get()).meters[0];
-
-        expect(meter.registers).toEqual([expect.objectContaining({entityId: 'wasserzahler_value', id: 'value', name: ''})]);
-        expect(meter.registers[0].value.decimalShift).toBe(-3);
-        expect(meter.registers[0].plausibility.maxRate).toBe(0.5);
-        expect(meter.recognition.regions[0].register).toBe('value');
-        expect(meter).not.toHaveProperty('value');
-        expect(meter).not.toHaveProperty('plausibility');
-        expect(meter.homeAssistant).not.toHaveProperty('entityId');
-
-        await settings.update(() => undefined);
-        const source = readFileSync(settings.file, 'utf8');
-        expect(source).toContain('version: 3');
-        expect(source).toContain('entityId: wasserzahler_value');
-        expect(source).not.toMatch(/^    plausibility:/m);
-        expect(source).not.toMatch(/^    value:/m);
-    });
-
-    it('converts settings.json of version 1 once', async () => {
-        writeFileSync(path.join(directory, 'settings.json'), JSON.stringify({general: {imagesKept: 5}, meters: [], version: 1}));
-        const settings = store();
-
-        expect((await settings.get()).general.imagesKept).toBe(5);
-        expect(await settings.exists()).toBe(true);
-        expect(existsSync(path.join(directory, 'settings.json'))).toBe(false);
-        expect(existsSync(path.join(directory, 'settings.json.migrated'))).toBe(true);
-        expect(readFileSync(settings.file, 'utf8')).toContain('imagesKept: 5');
-    });
-
-    it('keeps the days of a meter between 3 and 365 and drops the days of all meters of version 3', async () => {
-        writeFileSync(path.join(directory, 'settings.yaml'), 'general:\n  historyDays: 90\nmeters:\n  - id: a\n    name: A\n    kind: gas\n    historyDays: 1\n  - id: b\n    name: B\n    kind: gas\n    historyDays: 1000\n  - id: c\n    name: C\n    kind: gas\n    historyDays: 14\n');
+    it('keeps the days of a meter between 3 and 365', async () => {
+        writeFileSync(path.join(directory, 'settings.yaml'), 'meters:\n  - id: a\n    name: A\n    kind: gas\n    historyDays: 1\n  - id: b\n    name: B\n    kind: gas\n    historyDays: 1000\n  - id: c\n    name: C\n    kind: gas\n    historyDays: 14\n');
         const settings = await store().get();
 
         expect(settings.meters.map((meter) => meter.historyDays)).toEqual([3, 365, 14]);
-        expect('historyDays' in settings.general).toBe(false);
     });
 });
 

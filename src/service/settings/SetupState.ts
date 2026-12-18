@@ -5,6 +5,6 @@ import path from 'node:path';
 /** Whether the config folder holds settings already; without them every page leads to the setup wizard. */
 export default class SetupState {
     static done(directory: string): boolean {
-        return existsSync(path.join(directory, SettingsStore.FILE_NAME)) || existsSync(path.join(directory, 'settings.json'));
+        return existsSync(path.join(directory, SettingsStore.FILE_NAME));
     }
 }

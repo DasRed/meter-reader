@@ -34,13 +34,10 @@ export default class HistoryStore {
                 meter_id     TEXT    NOT NULL,
                 time         TEXT    NOT NULL,
                 status       TEXT    NOT NULL,
-                value        REAL,
-                recognized   REAL,
-                text         TEXT,
-                rate         REAL,
                 error        TEXT,
                 error_values TEXT    NOT NULL DEFAULT '{}',
                 regions      TEXT    NOT NULL DEFAULT '[]',
+                registers    TEXT    NOT NULL DEFAULT '[]',
                 alignment    TEXT,
                 duration_ms  INTEGER NOT NULL DEFAULT 0,
                 image        TEXT
@@ -60,7 +57,6 @@ export default class HistoryStore {
                 value TEXT NOT NULL
             );
         `);
-        this.migrate();
     }
 
     add(reading: Omit<ReadingInterface, 'id'>): ReadingInterface {
@@ -148,43 +144,6 @@ export default class HistoryStore {
         `).get(meterId, registerId) as MeterStateInterface | undefined;
 
         return row === undefined ? null : {...row};
-    }
-
-    /**
-     * Version 2 had one value per meter: the values of the readings and of meter_state become the results of the
-     * register "value", which every meter of version 2 gets as its first register.
-     */
-    protected migrate(): void {
-        const columns = (this.database.prepare('PRAGMA table_info(reading)').all() as {name: string}[]).map((column) => column.name);
-        if (columns.includes('registers') === false) {
-            this.database.exec(`
-                BEGIN;
-                ALTER TABLE reading ADD COLUMN registers TEXT NOT NULL DEFAULT '[]';
-                UPDATE reading SET registers = json_array(json_object(
-                    'error', CASE WHEN status = 'error' THEN NULL ELSE error END,
-                    'errorValues', json(CASE WHEN status = 'error' THEN '{}' ELSE error_values END),
-                    'rate', rate,
-                    'recognized', recognized,
-                    'registerId', 'value',
-                    'status', status,
-                    'text', text,
-                    'value', value
-                ));
-                UPDATE reading SET error = NULL, error_values = '{}' WHERE status != 'error';
-                COMMIT;
-            `);
-        }
-
-        const old = this.database.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'meter_state'").get();
-        if (old !== undefined) {
-            this.database.exec(`
-                BEGIN;
-                INSERT OR IGNORE INTO register_state (meter_id, register_id, value, time, rejections, rejected_text)
-                SELECT meter_id, 'value', value, time, rejections, rejected_text FROM meter_state;
-                DROP TABLE meter_state;
-                COMMIT;
-            `);
-        }
     }
 
     /** Image names of a meter beyond the newest ones to keep. */

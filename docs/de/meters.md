@@ -76,7 +76,7 @@ In den Einstellungen stehen die Zählwerke als aufklappbare Liste. Jedes zeigt i
 | Name        | leer              | z. B. `Hochtarif`; erscheint in der Oberfläche und als Name des Sensors              |
 | Entity-ID   | `<id>_<zählwerk>` | Object-ID des Wert-Sensors, das erste Zählwerk eines Zählers heißt `<id>_value`      |
 
-Ein Zähler mit nur einem Zählwerk sieht aus wie bisher: Name leer, Sensor `sensor.<id>_value`. Einstellungen aus Versionen vor den Zählwerken werden beim ersten Start automatisch zum Zählwerk `value`; Entitäten, Topics und Verlauf bleiben erhalten.
+Ein Zähler mit nur einem Zählwerk hat einen leeren Namen und den Sensor `sensor.<id>_value`.
 
 ### Wert
 

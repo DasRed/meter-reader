@@ -12,9 +12,8 @@ interface DiscoveryMessageInterface {
 
 /**
  * Discovery messages of a meter: one device with value, raw value and rate per register, and status, error, last
- * reading, image and a read button for the whole meter. The register "value" keeps the unique ids of version 2.
- * Entities of the whole meter are named after its only register, so a meter of version 2 keeps its entity ids, or after
- * the meter when it has several.
+ * reading, image and a read button for the whole meter. The register "value" has no prefix in unique ids and topics.
+ * Entities of the whole meter are named after its only register, or after the meter when it has several.
  */
 export default class HomeAssistantDiscovery {
     static availabilityTopic(mqtt: MQTTSettingsInterface): string {
@@ -36,7 +35,7 @@ export default class HomeAssistantDiscovery {
         return `${mqtt.baseTopic}/${meter.id}/image`;
     }
 
-    /** Key of an entity of a register in topics and unique ids: the first register of version 2 has none. */
+    /** Key of an entity of a register in topics and unique ids: the register "value" has none. */
     protected static key(register: MeterRegisterInterface, name: string): string {
         return register.id === SettingsDefaults.FIRST_REGISTER ? name : `${register.id.replaceAll('-', '_')}_${name}`;
     }

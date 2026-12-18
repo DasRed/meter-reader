@@ -76,7 +76,7 @@ In the settings the registers are a list you open one by one. The head of each s
 | Name      | empty             | e.g. `High tariff`; shown in the web UI and as name of the sensor              |
 | Entity id | `<id>_<register>` | object id of the value sensor, the first register of a meter is `<id>_value`   |
 
-A meter with one register looks as before: empty name, sensor `sensor.<id>_value`. Settings from versions before registers become the register `value` on the first start; entities, topics and history stay.
+A meter with one register has an empty name and the sensor `sensor.<id>_value`.
 
 ### Value
 

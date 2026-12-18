@@ -18,7 +18,7 @@ const ID = /^[a-z0-9][a-z0-9-]{0,39}$/;
 export default class SettingsDefaults {
     protected static cache: {settings: SettingsInterface; source: string} | null = null;
     static readonly FILE_NAME            = 'settings.default.yaml';
-    /** The id of the register that version 2 meters had implicitly; their entities and topics keep their names */
+    /** The id of the first register of a new meter; it has no prefix in topics and unique ids */
     static readonly FIRST_REGISTER       = 'value';
     /** Days a meter keeps its readings: when the file has no number, and the bounds */
     static readonly HISTORY_DAYS_DEFAULT = 30;
@@ -41,23 +41,14 @@ export default class SettingsDefaults {
 
     /**
      * A meter with all values: the template, the values of its kind where the template has none, then its own values.
-     * A meter of version 2 has value, plausibility and homeAssistant.entityId on itself; they become its first register.
+     * A meter without registers gets the register "value".
      */
     static meter(settings: TemplateSettingsType, id: string, name: string, kind: MeterKindEnum, values: unknown = {}): MeterInterface {
         const preset   = settings.kinds[kind] ?? settings.kinds.other;
         const template = structuredClone(settings.meterDefaults);
         const own      = SettingsDefaults.isObject(values) ? {...values} : {};
-        const legacy   = SettingsDefaults.isObject(own.homeAssistant) ? own.homeAssistant.entityId : undefined;
-        const listed   = Array.isArray(own.registers) && own.registers.length > 0
-                         ? own.registers
-                         : [{entityId: legacy ?? '', id: SettingsDefaults.FIRST_REGISTER, plausibility: own.plausibility, value: own.value}];
-        delete own.plausibility;
+        const listed   = Array.isArray(own.registers) && own.registers.length > 0 ? own.registers : [{id: SettingsDefaults.FIRST_REGISTER}];
         delete own.registers;
-        delete own.value;
-        if (SettingsDefaults.isObject(own.homeAssistant)) {
-            own.homeAssistant = {...own.homeAssistant};
-            delete (own.homeAssistant as Record<string, unknown>).entityId;
-        }
 
         const rest: Partial<typeof template> = {...template};
         delete rest.plausibility;

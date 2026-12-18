@@ -6,8 +6,8 @@ import {describe, expect, it} from 'vitest';
 const SETTINGS = SettingsDefaults.settings();
 
 describe('HomeAssistantDiscovery', () => {
-    it('keeps the unique ids and entity ids of a meter with the register of version 2', () => {
-        const meter    = SettingsDefaults.meter(SETTINGS, 'wasserzaehler', 'Wasser', MeterKindEnum.WATER, {homeAssistant: {entityId: 'wasserzahler_value'}});
+    it('names the entities of a meter with one register after it, without a prefix for the register "value"', () => {
+        const meter    = SettingsDefaults.meter(SETTINGS, 'wasserzaehler', 'Wasser', MeterKindEnum.WATER, {registers: [{entityId: 'wasserzahler_value', id: 'value'}]});
         const messages = HomeAssistantDiscovery.messages(SETTINGS.mqtt, meter, '1.0.0');
         const value    = messages.find((message) => message.payload.unique_id === 'meter_reader_wasserzaehler_value');
 
