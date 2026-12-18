@@ -1,6 +1,5 @@
+/** Settings of the Home Assistant device of a meter; the entity id of every value sensor is set on its register. */
 export default interface MeterHomeAssistantInterface {
-    /** Object id of the value entity, e.g. wasserzaehler_value becomes sensor.wasserzaehler_value */
-    entityId: string;
     deviceClass: string;
     enabled: boolean;
     icon: string;

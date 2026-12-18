@@ -37,6 +37,7 @@ export default function RegionEditor({initial}: RegionEditorPropsInterface): Rea
     const readingText               = useTranslations('reading');
     const format                    = useFormatter();
     const [layout, setLayout]       = useState(initial);
+    const [register, setRegister]   = useState(initial.registers[0]?.id ?? '');
     const [selected, setSelected]   = useState<string | null>(null);
     const [drawing, setDrawing]     = useState<EditorBoxKindEnum | null>(null);
     const [preview, setPreview]     = useState<PreviewResultInterface | null>(null);
@@ -45,6 +46,16 @@ export default function RegionEditor({initial}: RegionEditorPropsInterface): Rea
     const [dirty, setDirty]         = useState(false);
     const request                   = useRef(0);
     const boxes                     = useMemo(() => LayoutEditor.boxes(layout), [layout]);
+    const several                   = layout.registers.length > 1;
+
+    // choosing a region also chooses its register for the next one drawn
+    const select = (id: string | null): void => {
+        setSelected(id);
+        const region = layout.regions.find((entry) => entry.id === id);
+        if (region !== undefined) {
+            setRegister(region.register);
+        }
+    };
 
     const run = useCallback(async (current: MeterLayoutInterface, refresh: boolean): Promise<void> => {
         const number = ++request.current;
@@ -117,18 +128,25 @@ export default function RegionEditor({initial}: RegionEditorPropsInterface): Rea
                         onChange={(id, area) => change(LayoutEditor.update(layout, id, area))}
                         onCreate={(kind, area) => {
                             const id = newId();
-                            change(LayoutEditor.add(layout, kind, area, id));
+                            change(LayoutEditor.add(layout, kind, area, id, register));
                             setSelected(id);
                             setDrawing(null);
                         }}
-                        onSelect={setSelected}
+                        onSelect={select}
                         selected={selected}
                         width={preview.width}
                     />
                 )}
                 <div className="cluster">
                     <span className="eyebrow">{t('Result')}</span>
-                    <strong className="meter-value" style={{fontSize: '1.6rem'}}>{preview?.text ?? '–'}</strong>
+                    {(preview?.registers ?? []).length === 0 ? <strong className="meter-value" style={{fontSize: '1.6rem'}}>–</strong> : null}
+                    {(preview?.registers ?? []).map((entry) => (
+                        <span key={entry.registerId} className="cluster" style={{gap: '0.5rem'}}>
+                            {several ? <span className="small muted">{layout.registers.find((option) => option.id === entry.registerId)?.label}</span> : null}
+                            <strong className="meter-value" style={{fontSize: '1.6rem'}}>{entry.text ?? '–'}</strong>
+                            {entry.error === null ? null : <span className="small" style={{color: 'var(--danger)'}}>{readingText.has(entry.error) ? readingText(entry.error, entry.errorValues) : entry.error}</span>}
+                        </span>
+                    ))}
                     {preview?.error === null || preview?.error === undefined ? null : <span className="small" style={{color: 'var(--danger)'}}>{readingText.has(preview.error) ? readingText(preview.error, preview.errorValues) : preview.error}</span>}
                     {preview === null ? null : <span className="small muted">{Math.round(preview.durationMs)} ms</span>}
                     {preview === null || preview.pictureTime === null ? null : <span className="small" style={{color: 'var(--warning)'}}>{t('The camera does not answer; this is the picture of {time}', {time: format.dateTime(new Date(preview.pictureTime), {dateStyle: 'short', timeStyle: 'medium'})})}</span>}
@@ -175,6 +193,14 @@ export default function RegionEditor({initial}: RegionEditorPropsInterface): Rea
                 </section>
                 <section className="inspector-group">
                     <span className="eyebrow">{t('Regions')}</span>
+                    {several ? (
+                        <label className="field">
+                            <span className="field-hint">{t('New regions belong to')}</span>
+                            <select className="select" value={register} onChange={(event) => setRegister(event.target.value)}>
+                                {layout.registers.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
+                            </select>
+                        </label>
+                    ) : null}
                     <div className="cluster">
                         <button type="button" className="button is-small" onClick={() => change(LayoutEditor.sortLeftToRight(layout))}>{t('Sort left to right')}</button>
                         {selected === null ? null : <button type="button" className="button is-small" onClick={() => change(LayoutEditor.sameSize(layout, selected))}>{t('Same size for all')}</button>}
@@ -190,11 +216,15 @@ export default function RegionEditor({initial}: RegionEditorPropsInterface): Rea
                             setSelected(copy);
                         }}
                         onMove={(id, direction) => change(LayoutEditor.move(layout, id, direction))}
+                        onRegister={(id, value) => {
+                            change(LayoutEditor.setRegister(layout, id, value));
+                            setRegister(value);
+                        }}
                         onRemove={(id) => {
                             change(LayoutEditor.remove(layout, id));
                             setSelected(null);
                         }}
-                        onSelect={setSelected}
+                        onSelect={select}
                         results={preview?.regions ?? []}
                         selected={selected}
                     />

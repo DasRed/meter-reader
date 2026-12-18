@@ -70,7 +70,6 @@ Everything you set in the web UI ends up in the mounted folder:
 | Path                    | Content                                                   |
 |-------------------------|-----------------------------------------------------------|
 | `settings.yaml`         | settings: meters, models, MQTT, storage and scheduler     |
-| `settings.default.yaml` | defaults with description, a reference only               |
 | `meter-reader.sqlite`   | history of the readings and last value per meter          |
 | `models/`               | downloaded TFLite models                                  |
 | `references/`           | cut-outs of the reference marks per meter                 |

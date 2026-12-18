@@ -2,7 +2,7 @@ import StatusBadge from '@/component/meter/StatusBadge';
 import Notice from '@/component/ui/Notice';
 import Section from '@/component/ui/Section';
 import getRuntime from '@/lib/getRuntime';
-import ValueFormat from '@/service/ui/ValueFormat';
+import MeterValueText from '@/service/ui/MeterValueText';
 import {IconArrowRight, IconPlus} from '@tabler/icons-react';
 import type {Metadata} from 'next';
 import {getFormatter, getLocale, getTranslations} from 'next-intl/server';
@@ -57,7 +57,7 @@ export default async function DashboardPage({searchParams}: PagePropsInterface):
             ) : (
                 <ul className="meter-list">
                     {settings.meters.map((meter, index) => {
-                        const state   = runtime.history.getState(meter.id);
+                        const value   = MeterValueText.values(meter, (registerId) => runtime.history.getState(meter.id, registerId), locale);
                         const last    = runtime.history.getReadings(meter.id, 1)[0] ?? null;
                         const planned = runtime.scheduler.status(meter.id);
 
@@ -66,7 +66,7 @@ export default async function DashboardPage({searchParams}: PagePropsInterface):
                                 <Link className="meter-row" href={`/meters/${meter.id}`}>
                                     <span className="index">[{String(index + 1).padStart(2, '0')}]</span>
                                     <span className="meter-row-name">{meter.name}<StatusBadge status={last?.status ?? null}/></span>
-                                    <span className="meter-row-value">{ValueFormat.format(state?.value ?? null, meter.homeAssistant.precision, locale)} <small>{meter.homeAssistant.unit}</small></span>
+                                    <span className="meter-row-value">{value} <small>{meter.homeAssistant.unit}</small></span>
                                     <span className="meter-row-meta">
                                         {last === null ? t('No reading yet') : t('Last reading {time}', {time: format.relativeTime(new Date(last.time), new Date())})}
                                         {meter.enabled === false ? ` · ${t('off')}` : ''}

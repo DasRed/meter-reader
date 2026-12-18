@@ -1,6 +1,7 @@
 import LocaleEnum from '@/enum/LocaleEnum';
 import type FormSectionInterface from '@/model/form/FormSectionInterface';
 import MeterFormSections from '@/service/form/MeterFormSections';
+import RegisterFormSections from '@/service/form/RegisterFormSections';
 import SettingsFormSections from '@/service/form/SettingsFormSections';
 import SetupFormSections from '@/service/form/SetupFormSections';
 import translation from '@/translation/index';
@@ -57,7 +58,7 @@ describe('translation', () => {
     });
 
     it('knows every key of the forms', () => {
-        const sections = [...MeterFormSections.all(), ...SettingsFormSections.general(), ...SettingsFormSections.models(), ...SettingsFormSections.mqtt(), ...SetupFormSections.all()];
+        const sections = [...MeterFormSections.all(), ...RegisterFormSections.all(0), ...SettingsFormSections.general(), ...SettingsFormSections.models(), ...SettingsFormSections.mqtt(), ...SetupFormSections.all()];
         const missing  = formKeys(sections).filter((key) => english.field[key] === undefined);
 
         // option labels without a translation are shown as they are, like the value total_increasing

@@ -9,7 +9,9 @@ import Notice from '@/component/ui/Notice';
 import Section from '@/component/ui/Section';
 import SubmitButton from '@/component/ui/SubmitButton';
 import getRuntime from '@/lib/getRuntime';
+import MeterDecimals from '@/service/reading/MeterDecimals';
 import JPEGSize from '@/service/ui/JPEGSize';
+import RegisterName from '@/service/ui/RegisterName';
 import ValueFormat from '@/service/ui/ValueFormat';
 import {IconCamera} from '@tabler/icons-react';
 import type {Metadata} from 'next';
@@ -41,16 +43,24 @@ export default async function MeterPage({params, searchParams}: PagePropsInterfa
     const t         = await getTranslations('meter');
     const format    = await getFormatter();
     const locale    = await getLocale();
-    const decimals  = meter.homeAssistant.precision;
-    const state     = runtime.history.getState(id);
+    const several   = meter.registers.length > 1;
+    const since     = new Date(Date.now() - meter.historyDays * 24 * 60 * 60 * 1000).toISOString();
+    const registers = meter.registers.map((register, index) => ({
+        decimals: Math.min(meter.homeAssistant.precision, MeterDecimals.of(meter, register)),
+        id:       register.id,
+        label:    RegisterName.of(register, index, (number) => t('Register {number}', {number})),
+        series:   runtime.history.getSeries(id, register.id, since),
+        state:    runtime.history.getState(id, register.id),
+    }));
+    const byId      = new Map(registers.map((register) => [register.id, register]));
     const readings  = runtime.history.getReadings(id, 50);
     const latest    = readings[0] ?? null;
     const shown     = (reading === undefined ? null : runtime.history.getReading(id, Number(reading))) ?? readings.find((entry) => entry.image !== null) ?? null;
     const processed = shown?.image === null || shown === null ? null : await runtime.images.readReading(id, shown.image, 'processed');
     const size      = processed === null ? null : JPEGSize.of(processed);
-    const series    = runtime.history.getSeries(id, new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString());
     const planned   = runtime.scheduler.status(id);
     const dateTime  = (time: string): string => format.dateTime(new Date(time), {dateStyle: 'short', timeStyle: 'medium'});
+    const prefix    = (registerId: string): string => (several ? `${byId.get(registerId)?.label ?? registerId}: ` : '');
 
     let schedule = t('Not scheduled: enable the meter, enter the URL and draw regions');
     if (settings.general.schedulerEnabled === false) {
@@ -70,17 +80,25 @@ export default async function MeterPage({params, searchParams}: PagePropsInterfa
             </MeterHeader>
             <div className="meter-hero">
                 <Notice error={error} saved={saved}/>
-                <div className="readout">
-                    <span className="readout-value">{ValueFormat.format(state?.value ?? null, decimals, locale)}</span>
-                    <span className="readout-unit">{meter.homeAssistant.unit}</span>
-                    <span className="readout-note">{state === null ? t('No accepted value yet') : t('Accepted {time}', {time: dateTime(state.time)})}</span>
+                <div className={several ? 'readouts is-several' : 'readouts'}>
+                    {registers.map((register) => (
+                        <div key={register.id} className="readout">
+                            {several ? <span className="readout-label">{register.label}</span> : null}
+                            <span className="readout-value">{ValueFormat.format(register.state?.value ?? null, register.decimals, locale)}</span>
+                            <span className="readout-unit">{meter.homeAssistant.unit}</span>
+                            <span className="readout-note">{register.state === null ? t('No accepted value yet') : t('Accepted {time}', {time: dateTime(register.state.time)})}</span>
+                        </div>
+                    ))}
                 </div>
                 <dl className="stats">
                     <div>
                         <dt>{t('Last reading')}</dt>
                         <dd><StatusBadge status={latest?.status ?? null}/></dd>
-                        {latest === null ? null : <span className="small muted mono">{latest.text ?? '–'} · {dateTime(latest.time)} · {Math.round(latest.durationMs)} ms</span>}
+                        {latest === null ? null : <span className="small muted mono">{latest.registers.map((entry) => `${prefix(entry.registerId)}${entry.text ?? '–'}`).join(' · ')} · {dateTime(latest.time)} · {Math.round(latest.durationMs)} ms</span>}
                         {latest === null ? null : <span className="small"><ReadingError error={latest.error} values={latest.errorValues}/></span>}
+                        {(latest?.registers ?? []).filter((entry) => entry.error !== null).map((entry) => (
+                            <span key={entry.registerId} className="small">{prefix(entry.registerId)}<ReadingError error={entry.error} values={entry.errorValues}/></span>
+                        ))}
                     </div>
                     <div>
                         <dt>{t('Schedule')}</dt>
@@ -88,36 +106,43 @@ export default async function MeterPage({params, searchParams}: PagePropsInterfa
                     </div>
                 </dl>
             </div>
-            <Section index={1} title={t('Picture')} description={shown === null ? undefined : t('Picture of {time}', {time: dateTime(shown.time)})}>
-                {shown !== null && processed !== null && size !== null ? (
-                    <div className="frame">
-                        <ReadingPicture alt={t('Processed picture')} src={`/api/meters/${id}/readings/${shown.image}/processed`} width={size.width} height={size.height} regions={meter.recognition.regions} results={shown.regions}/>
+            <div className="section-pair">
+                <Section index={1} title={t('Picture')} description={shown === null ? undefined : t('Picture of {time}', {time: dateTime(shown.time)})}>
+                    {shown !== null && processed !== null && size !== null ? (
+                        <div className="frame is-picture" style={{'--ratio': size.width / size.height} as React.CSSProperties}>
+                            <ReadingPicture alt={t('Processed picture')} src={`/api/meters/${id}/readings/${shown.image}/processed`} width={size.width} height={size.height} regions={meter.recognition.regions} results={shown.regions}/>
+                        </div>
+                    ) : <p className="muted">{t('No picture stored yet')}</p>}
+                    <div className="digits" aria-label={t('Positions')}>
+                        {(shown?.regions ?? []).map((region, index) => (
+                            <div key={region.regionId} className={region.value === null ? 'digit is-unreadable' : 'digit'} title={meter.recognition.regions[index]?.name}>
+                                <strong>{region.digit ?? 'N'}</strong>
+                                <span>{region.value === null ? '–' : region.value.toFixed(1)}</span>
+                                <span>{region.confidence === null ? '' : `${Math.round(region.confidence * 100)} %`}</span>
+                            </div>
+                        ))}
                     </div>
-                ) : <p className="muted">{t('No picture stored yet')}</p>}
-                <div className="digits" aria-label={t('Positions')}>
-                    {(shown?.regions ?? []).map((region, index) => (
-                        <div key={region.regionId} className={region.value === null ? 'digit is-unreadable' : 'digit'} title={meter.recognition.regions[index]?.name}>
-                            <strong>{region.digit ?? 'N'}</strong>
-                            <span>{region.value === null ? '–' : region.value.toFixed(1)}</span>
-                            <span>{region.confidence === null ? '' : `${Math.round(region.confidence * 100)} %`}</span>
+                    <div className="cluster small">
+                        {shown?.alignment === null || shown === undefined || shown === null ? null : (
+                            <span className="meta">{t('Alignment: {x} / {y} px, {angle}°', {angle: shown.alignment.angle.toFixed(2), x: shown.alignment.shiftX.toFixed(1), y: shown.alignment.shiftY.toFixed(1)})}</span>
+                        )}
+                        {shown?.image === null || shown === null ? null : (
+                            <>
+                                <a href={`/api/meters/${id}/readings/${shown.image}/raw`} target="_blank" rel="noreferrer">{t('Camera picture')}</a>
+                                <a href={`/api/meters/${id}/readings/${shown.image}/processed`} target="_blank" rel="noreferrer">{t('Processed picture')}</a>
+                            </>
+                        )}
+                    </div>
+                </Section>
+                <Section index={2} title={t('Last {days} days', {days: meter.historyDays})}>
+                    {registers.map((register) => (
+                        <div key={register.id} className="stack">
+                            {several ? <span className="eyebrow">{register.label}</span> : null}
+                            {register.series.length < 2 ? <p className="muted">{t('Not enough values yet')}</p> : <HistoryChart decimals={register.decimals} label={`${t('Last {days} days', {days: meter.historyDays})} ${register.label}`} locale={locale} points={register.series}/>}
                         </div>
                     ))}
-                </div>
-                <div className="cluster small">
-                    {shown?.alignment === null || shown === undefined || shown === null ? null : (
-                        <span className="meta">{t('Alignment: {x} / {y} px, {angle}°', {angle: shown.alignment.angle.toFixed(2), x: shown.alignment.shiftX.toFixed(1), y: shown.alignment.shiftY.toFixed(1)})}</span>
-                    )}
-                    {shown?.image === null || shown === null ? null : (
-                        <>
-                            <a href={`/api/meters/${id}/readings/${shown.image}/raw`} target="_blank" rel="noreferrer">{t('Camera picture')}</a>
-                            <a href={`/api/meters/${id}/readings/${shown.image}/processed`} target="_blank" rel="noreferrer">{t('Processed picture')}</a>
-                        </>
-                    )}
-                </div>
-            </Section>
-            <Section index={2} title={t('Last 7 days')}>
-                {series.length < 2 ? <p className="muted">{t('Not enough values yet')}</p> : <HistoryChart decimals={decimals} label={t('Last 7 days')} locale={locale} points={series}/>}
-            </Section>
+                </Section>
+            </div>
             <Section index={3} title={t('Readings')} wide>
                 <div className="table-wrap">
                     <table className="table">
@@ -137,10 +162,13 @@ export default async function MeterPage({params, searchParams}: PagePropsInterfa
                                 <tr key={entry.id}>
                                     <td className="mono small">{dateTime(entry.time)}</td>
                                     <td><StatusBadge status={entry.status}/></td>
-                                    <td className="mono">{entry.text ?? '–'}</td>
-                                    <td className="mono">{ValueFormat.format(entry.value, decimals, locale)}</td>
-                                    <td className="mono small">{entry.rate === null ? '–' : entry.rate.toFixed(4)}</td>
-                                    <td className="small"><ReadingError error={entry.error} values={entry.errorValues}/></td>
+                                    <td className="mono">{entry.registers.map((result) => <div key={result.registerId}>{prefix(result.registerId)}{result.text ?? '–'}</div>)}</td>
+                                    <td className="mono">{entry.registers.map((result) => <div key={result.registerId}>{prefix(result.registerId)}{ValueFormat.format(result.value, byId.get(result.registerId)?.decimals ?? 0, locale)}</div>)}</td>
+                                    <td className="mono small">{entry.registers.map((result) => <div key={result.registerId}>{result.rate === null ? '–' : result.rate.toFixed(4)}</div>)}</td>
+                                    <td className="small">
+                                        <ReadingError error={entry.error} values={entry.errorValues}/>
+                                        {entry.registers.filter((result) => result.error !== null).map((result) => <div key={result.registerId}>{prefix(result.registerId)}<ReadingError error={result.error} values={result.errorValues}/></div>)}
+                                    </td>
                                     <td>{entry.image === null ? null : <Link className="small" href={`/meters/${id}?reading=${entry.id}`}>{t('Show')}</Link>}</td>
                                 </tr>
                             ))}
@@ -149,9 +177,14 @@ export default async function MeterPage({params, searchParams}: PagePropsInterfa
                 </div>
             </Section>
             <Section index={4} title={t('Set value by hand')} description={t('Becomes the base for the plausibility check, for example after installing')}>
-                <form id="value" action={setMeterValue} className="cluster" style={{flexWrap: 'nowrap', maxWidth: '32rem'}}>
+                <form id="value" action={setMeterValue} className="cluster" style={{flexWrap: 'nowrap', maxWidth: several ? '44rem' : '32rem'}}>
                     <input type="hidden" name="meterId" value={id}/>
-                    <input id="meter-value" className="input" name="value" inputMode="decimal" aria-label={t('Set value by hand')} placeholder={state === null ? '793.106' : state.value.toFixed(decimals)}/>
+                    {several ? (
+                        <select className="select" name="registerId" aria-label={t('Register')} style={{maxWidth: '14rem'}}>
+                            {registers.map((register) => <option key={register.id} value={register.id}>{register.label}</option>)}
+                        </select>
+                    ) : <input type="hidden" name="registerId" value={registers[0].id}/>}
+                    <input id="meter-value" className="input" name="value" inputMode="decimal" aria-label={t('Set value by hand')} placeholder={registers[0].state === null ? '793.106' : registers[0].state.value.toFixed(registers[0].decimals)}/>
                     <SubmitButton className="button">{t('Set')}</SubmitButton>
                 </form>
             </Section>

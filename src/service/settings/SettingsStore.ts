@@ -23,7 +23,7 @@ export default class SettingsStore extends EventEmitter<{change: [SettingsInterf
     static readonly FILE_NAME = 'settings.yaml';
     protected static readonly HEADER = [
         ' Settings of meter-reader, written by the web UI; comments are kept.',
-        ' Values that are missing here are taken from settings.default.yaml, which describes all of them.',
+        ' Values that are missing here are taken from settings.default.yaml of the app.',
     ].join('\n');
     protected cache: SettingsInterface | null = null;
     protected readonly directory: string;
@@ -67,6 +67,10 @@ export default class SettingsStore extends EventEmitter<{change: [SettingsInterf
     protected static normalize(raw: unknown): SettingsInterface {
         const settings   = ObjectMerger.merge(SettingsDefaults.settings(), raw);
         settings.version = SettingsDefaults.VERSION;
+        // version 2 had the entity id in the template, now it is on every register
+        delete (settings.meterDefaults.homeAssistant as unknown as Record<string, unknown>).entityId;
+        // up to version 3 the days were the same for all meters, now every meter has its own
+        delete (settings.general as unknown as Record<string, unknown>).historyDays;
         settings.meters  = (Array.isArray(settings.meters) ? settings.meters : []).map((meter) => SettingsDefaults.meter(settings, meter.id, meter.name, meter.kind, meter));
 
         return settings;
@@ -138,16 +142,5 @@ export default class SettingsStore extends EventEmitter<{change: [SettingsInterf
 
             return structuredClone(normalized);
         });
-    }
-
-    /** Puts settings.default.yaml into the config folder as a reference of all values. */
-    async writeReference(): Promise<void> {
-        try {
-            await mkdir(this.directory, {recursive: true});
-            await writeFile(path.join(this.directory, SettingsDefaults.FILE_NAME), SettingsDefaults.source(), 'utf8');
-        }
-        catch (error) {
-            this.logger.warn('Could not write the reference of the settings', error);
-        }
     }
 }

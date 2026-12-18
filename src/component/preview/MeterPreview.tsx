@@ -6,6 +6,7 @@ import ReadingPicture from '@/component/meter/ReadingPicture';
 import PreviewSourceEnum from '@/enum/PreviewSourceEnum';
 import RegionKindEnum from '@/enum/RegionKindEnum';
 import type RegionInterface from '@/model/meter/RegionInterface';
+import type RegisterOptionInterface from '@/model/preview/RegisterOptionInterface';
 import type PreviewResultInterface from '@/model/preview/PreviewResultInterface';
 import {IconLoader2, IconRefresh} from '@tabler/icons-react';
 import {useFormatter, useTranslations} from 'next-intl';
@@ -17,12 +18,13 @@ interface MeterPreviewPropsInterface {
     /** Null while a new meter is created: then only the snapshot URL of the form is shown */
     meterId: string | null;
     regions: RegionInterface[];
+    registers: RegisterOptionInterface[];
 }
 
 const DELAY = 600;
 
 // live preview next to the settings: every change of the form runs the picture and the recognition again, nothing is stored
-export default function MeterPreview({formId, meterId, regions}: MeterPreviewPropsInterface): React.JSX.Element {
+export default function MeterPreview({formId, meterId, regions, registers}: MeterPreviewPropsInterface): React.JSX.Element {
     const t                     = useTranslations('preview');
     const readingText           = useTranslations('reading');
     const format                = useFormatter();
@@ -145,9 +147,15 @@ export default function MeterPreview({formId, meterId, regions}: MeterPreviewPro
             <span className="meta">{picture}</span>
             {meterId === null || result === null ? null : (
                 <dl className="stats">
+                    {result.registers.map((entry) => (
+                        <div key={entry.registerId}>
+                            <dt>{registers.length > 1 ? registers.find((register) => register.id === entry.registerId)?.label ?? entry.registerId : t('Read')}</dt>
+                            <dd className="mono">{entry.text ?? '–'}</dd>
+                            {entry.error === null ? null : <span className="small" style={{color: 'var(--danger)'}}>{errorText(entry.error, entry.errorValues)}</span>}
+                        </div>
+                    ))}
                     <div>
-                        <dt>{t('Read')}</dt>
-                        <dd className="mono">{result.text ?? '–'}</dd>
+                        {result.registers.length === 0 ? <dt>{t('Read')}</dt> : null}
                         {result.error === null ? null : <span className="small" style={{color: 'var(--danger)'}}>{errorText(result.error, result.errorValues)}</span>}
                         <span className="small muted">{Math.round(result.durationMs)} ms</span>
                     </div>

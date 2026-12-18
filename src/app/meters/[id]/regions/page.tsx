@@ -3,6 +3,7 @@ import RegionEditor from '@/component/regions/RegionEditor';
 import Notice from '@/component/ui/Notice';
 import getRuntime from '@/lib/getRuntime';
 import type MeterLayoutInterface from '@/model/preview/MeterLayoutInterface';
+import RegisterName from '@/service/ui/RegisterName';
 import type {Metadata} from 'next';
 import {getTranslations} from 'next-intl/server';
 import {notFound} from 'next/navigation';
@@ -37,6 +38,7 @@ export default async function MeterRegionsPage({params, searchParams}: PageProps
         normalizeRegions: meter.recognition.normalizeRegions,
         references:       meter.image.alignment.references,
         regions:          meter.recognition.regions,
+        registers:        meter.registers.map((register, index) => ({id: register.id, label: RegisterName.of(register, index, (number) => t('Register {number}', {number}))})),
         rotation:         meter.image.rotation,
     };
 
@@ -49,6 +51,7 @@ export default async function MeterRegionsPage({params, searchParams}: PageProps
                 {t('Turn the picture until the digits stand upright, then draw one box per digit roll from the most to the least significant one; boxes fit best when the digit fills them with a small margin')}.
                 {' '}
                 {t('References are small, sharp marks next to the digits; with them every picture is aligned before reading')}.
+                {meter.registers.length > 1 ? ` ${t('Choose the register before you draw; every register is composed from its own regions')}.` : ''}
             </p>
             <RegionEditor initial={layout}/>
         </>

@@ -23,9 +23,8 @@ export default class SettingsFormSections {
 
     static storage(): FormSectionInterface {
         return {
-            description: 'Pictures and readings are rotated: the oldest are deleted when a limit is reached',
+            description: 'Pictures are rotated: the oldest are deleted when the limit is reached; each meter sets how long its readings are kept',
             fields:      [
-                {hint: 'Older readings are deleted with their pictures', label: 'Keep readings for days', max: 3650, min: 1, name: 'general.historyDays', step: 1, type: NUMBER},
                 {hint: 'Raw and processed pictures per meter, the oldest are deleted first', label: 'Pictures kept per meter', max: 10000, min: 0, name: 'general.imagesKept', step: 1, type: NUMBER},
             ],
             id:          'storage',

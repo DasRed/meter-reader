@@ -57,26 +57,55 @@ export default class ImageAligner {
         };
     }
 
-    /** Sum of absolute differences on the luminance, coarse every second pixel and then refined around the best hit. */
+    /** Mean and standard deviation of the luminance in a window, every step-th pixel; null if it leaves the picture. */
+    protected static statistics(gray: Float32Array, width: number, height: number, left: number, top: number, size: {height: number; width: number}, step: number): {deviation: number; mean: number} | null {
+        if (left < 0 || top < 0 || left + size.width > width || top + size.height > height) {
+            return null;
+        }
+
+        let sum     = 0;
+        let squares = 0;
+        let count   = 0;
+        for (let y = 0; y < size.height; y += step) {
+            for (let x = 0; x < size.width; x += step) {
+                const value = gray[(top + y) * width + left + x];
+                sum        += value;
+                squares    += value * value;
+                count++;
+            }
+        }
+        const mean = sum / count;
+
+        return {deviation: Math.sqrt(Math.max(squares / count - mean * mean, 0)), mean};
+    }
+
+    /**
+     * Sum of absolute differences on the luminance, coarse every second pixel and then refined around the best hit.
+     * Every window is first brought to the brightness and contrast of the reference: the flash and the exposure of
+     * cheap cameras change from picture to picture, the shapes do not.
+     */
     protected static match(gray: Float32Array, width: number, height: number, {area, template}: ReferenceMatchInterface, searchRange: number): MatchInterface {
         const templateGray = template.grayscale();
         const startX       = Math.round(area.x);
         const startY       = Math.round(area.y);
+        const reference    = [1, 2].map((step) => ImageAligner.statistics(templateGray, template.width, template.height, 0, 0, template, step));
 
         const difference = (offsetX: number, offsetY: number, step: number): number => {
-            let sum   = 0;
-            let count = 0;
+            const left   = startX + offsetX;
+            const top    = startY + offsetY;
+            const window = ImageAligner.statistics(gray, width, height, left, top, template, step);
+            const target = reference[step - 1];
+            if (window === null || target === null) {
+                return Infinity;
+            }
+
+            const scale = window.deviation > 0 ? target.deviation / window.deviation : 1;
+            let sum     = 0;
+            let count   = 0;
             for (let y = 0; y < template.height; y += step) {
-                const imageY = startY + offsetY + y;
-                if (imageY < 0 || imageY >= height) {
-                    return Infinity;
-                }
                 for (let x = 0; x < template.width; x += step) {
-                    const imageX = startX + offsetX + x;
-                    if (imageX < 0 || imageX >= width) {
-                        return Infinity;
-                    }
-                    sum += Math.abs(gray[imageY * width + imageX] - templateGray[y * template.width + x]);
+                    const value = (gray[(top + y) * width + left + x] - window.mean) * scale;
+                    sum        += Math.abs(value - (templateGray[y * template.width + x] - target.mean));
                     count++;
                 }
             }

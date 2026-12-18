@@ -8,6 +8,6 @@ export default interface MeterRecognitionInterface {
     digitModel: ModelTypeEnum;
     /** Stretches the contrast of every region on its own before it goes to the model, helps with uneven light */
     normalizeRegions: boolean;
-    /** Ordered from the most to the least significant position */
+    /** Ordered from the most to the least significant position within each register */
     regions: RegionInterface[];
 }

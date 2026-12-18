@@ -12,9 +12,9 @@ Auf der Startseite **Zähler hinzufügen** wählen und Name, ID, Art und Snapsho
 
 Jeder Zähler hat drei Seiten:
 
-- **Übersicht**: aktueller Wert, letzte Ablesung, Bild mit den erkannten Stellen, Verlauf der letzten 7 Tage und alle Ablesungen mit Bild. Hier liest du auch sofort ab oder setzt den Wert von Hand.
+- **Übersicht**: aktueller Wert jedes Zählwerks, letzte Ablesung, Bild mit den erkannten Stellen, Diagramm über den ganzen aufbewahrten Zeitraum und alle Ablesungen mit Bild. Hier liest du auch sofort ab oder setzt den Wert von Hand.
 - **Bild und Bereiche**: Ausrichtung, Rahmen und Referenzen mit Live-Vorschau.
-- **Einstellungen**: alle übrigen Werte, nach Abschnitten gegliedert.
+- **Einstellungen**: alle übrigen Werte, nach Abschnitten gegliedert. Unter **Allgemein** legst du auch fest, wie lange die Ablesungen bleiben: Standard 30 Tage, 3 bis 365 sind möglich. Ältere werden mit ihren Bildern gelöscht.
 
 ## Kamera
 
@@ -60,7 +60,27 @@ Sie wirken auf das ganze Bild, bevor die Bereiche ausgeschnitten werden, und ent
 | Bereiche angleichen| an             | Streckt den Kontrast jedes Bereichs für sich, hilft bei ungleichem Licht     |
 | Mindestsicherheit  | `0,5`          | Nur `dig-cont`: darunter gilt die Ziffer als unlesbar (N)                    |
 
-## Wert
+## Zählwerke
+
+Manche Zähler haben mehr als eine Zahlenreihe, etwa ein Heizstromzähler mit Hoch- und Niedertarif. Statt dafür zwei Zähler mit derselben Kamera anzulegen, bekommt ein Zähler beliebig viele **Zählwerke**. Ein Bild, eine Ablesung, aber jedes Zählwerk hat
+
+- seine eigenen Bereiche, gezeichnet unter [Bild und Bereiche](regions.md),
+- seinen eigenen Wert mit Kommaverschiebung und den übrigen Einstellungen unten,
+- seine eigene [Plausibilitätsprüfung](plausibility.md) und seinen eigenen letzten Wert,
+- seinen eigenen Wert-Sensor im Gerät des Zählers in [Home Assistant](home-assistant.md).
+
+In den Einstellungen stehen die Zählwerke als aufklappbare Liste. Jedes zeigt im Kopf seinen letzten Wert, die Entity-ID und die Zahl seiner Bereiche. **Zählwerk hinzufügen** speichert das Formular und legt ein neues Zählwerk an, dessen Bereiche du danach auf dem Bild zeichnest. **Zählwerk entfernen** löscht es mit seinen Bereichen, sein Sensor verschwindet aus Home Assistant.
+
+| Einstellung | Standard          | Beschreibung                                                                         |
+|-------------|-------------------|--------------------------------------------------------------------------------------|
+| Name        | leer              | z. B. `Hochtarif`; erscheint in der Oberfläche und als Name des Sensors              |
+| Entity-ID   | `<id>_<zählwerk>` | Object-ID des Wert-Sensors, das erste Zählwerk eines Zählers heißt `<id>_value`      |
+
+Ein Zähler mit nur einem Zählwerk sieht aus wie bisher: Name leer, Sensor `sensor.<id>_value`. Einstellungen aus Versionen vor den Zählwerken werden beim ersten Start automatisch zum Zählwerk `value`; Entitäten, Topics und Verlauf bleiben erhalten.
+
+### Wert
+
+Jedes Zählwerk hat diese Einstellungen für sich:
 
 | Einstellung                  | Standard | Beschreibung                                                                   |
 |------------------------------|----------|--------------------------------------------------------------------------------|
@@ -70,8 +90,8 @@ Sie wirken auf das ganze Bild, bevor die Bereiche ausgeschnitten werden, und ent
 | Unlesbare führende Stellen ignorieren | aus | Führende N fallen weg, statt einen Fehler auszulösen                   |
 | Letzte Ziffer dreht stufenlos| aus      | Für Zähler, deren Rolle vor dem ersten Zeiger mitläuft statt zu springen       |
 
-Die Abschnitte Plausibilität und Home Assistant erklären [Plausibilität](plausibility.md) und [Home Assistant](home-assistant.md).
+Die Plausibilität eines Zählwerks und den Abschnitt Home Assistant erklären [Plausibilität](plausibility.md) und [Home Assistant](home-assistant.md).
 
 ## Wert von Hand setzen
 
-Nach einem Zählertausch oder wenn die Prüfung einen echten Wert dauerhaft verwirft, setzt du in der Übersicht den aktuellen Stand. Er wird sofort veröffentlicht und ist die neue Grundlage der Plausibilitätsprüfung.
+Nach einem Zählertausch oder wenn die Prüfung einen echten Wert dauerhaft verwirft, setzt du in der Übersicht den aktuellen Stand, bei mehreren Zählwerken für das gewählte. Er wird sofort veröffentlicht und ist die neue Grundlage der Plausibilitätsprüfung.

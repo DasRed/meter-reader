@@ -1,6 +1,7 @@
 import type ReadingStatusEnum from '@/enum/ReadingStatusEnum';
 import type MeterStateInterface from '@/model/reading/MeterStateInterface';
 import type ReadingInterface from '@/model/reading/ReadingInterface';
+import type RegisterResultInterface from '@/model/reading/RegisterResultInterface';
 import {mkdirSync} from 'node:fs';
 import path from 'node:path';
 import {DatabaseSync} from 'node:sqlite';
@@ -13,16 +14,13 @@ interface ReadingRowInterface {
     id: number;
     image: string | null;
     meterId: string;
-    rate: number | null;
-    recognized: number | null;
     regions: string;
+    registers: string;
     status: string;
-    text: string | null;
     time: string;
-    value: number | null;
 }
 
-/** Readings, the last accepted value per meter and small key/value data in SQLite (built into Node.js). */
+/** Readings, the last accepted value per register and small key/value data in SQLite (built into Node.js). */
 export default class HistoryStore {
     protected readonly database: DatabaseSync;
 
@@ -48,35 +46,35 @@ export default class HistoryStore {
                 image        TEXT
             );
             CREATE INDEX IF NOT EXISTS ix_reading_meter_time ON reading (meter_id, time);
-            CREATE TABLE IF NOT EXISTS meter_state (
-                meter_id      TEXT PRIMARY KEY,
+            CREATE TABLE IF NOT EXISTS register_state (
+                meter_id      TEXT    NOT NULL,
+                register_id   TEXT    NOT NULL,
                 value         REAL    NOT NULL,
                 time          TEXT    NOT NULL,
                 rejections    INTEGER NOT NULL DEFAULT 0,
-                rejected_text TEXT
+                rejected_text TEXT,
+                PRIMARY KEY (meter_id, register_id)
             );
             CREATE TABLE IF NOT EXISTS store (
                 key   TEXT PRIMARY KEY,
                 value TEXT NOT NULL
             );
         `);
+        this.migrate();
     }
 
     add(reading: Omit<ReadingInterface, 'id'>): ReadingInterface {
         const result = this.database.prepare(`
-            INSERT INTO reading (meter_id, time, status, value, recognized, text, rate, error, error_values, regions, alignment, duration_ms, image)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO reading (meter_id, time, status, error, error_values, regions, registers, alignment, duration_ms, image)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `).run(
             reading.meterId,
             reading.time,
             reading.status,
-            reading.value,
-            reading.recognized,
-            reading.text,
-            reading.rate,
             reading.error,
             JSON.stringify(reading.errorValues),
             JSON.stringify(reading.regions),
+            JSON.stringify(reading.registers),
             reading.alignment === null ? null : JSON.stringify(reading.alignment),
             Math.round(reading.durationMs),
             reading.image,
@@ -91,13 +89,18 @@ export default class HistoryStore {
 
     deleteMeter(meterId: string): void {
         this.database.prepare('DELETE FROM reading WHERE meter_id = ?').run(meterId);
-        this.database.prepare('DELETE FROM meter_state WHERE meter_id = ?').run(meterId);
+        this.database.prepare('DELETE FROM register_state WHERE meter_id = ?').run(meterId);
     }
 
-    /** Removes readings older than the given time and returns the image names they had. */
-    deleteOlderThan(time: string): string[] {
-        const images = this.database.prepare('SELECT image FROM reading WHERE time < ? AND image IS NOT NULL').all(time) as {image: string}[];
-        this.database.prepare('DELETE FROM reading WHERE time < ?').run(time);
+    /** Forgets the last value of a register; its results stay in the readings. */
+    deleteRegister(meterId: string, registerId: string): void {
+        this.database.prepare('DELETE FROM register_state WHERE meter_id = ? AND register_id = ?').run(meterId, registerId);
+    }
+
+    /** Removes the readings of a meter older than the given time and returns the image names they had. */
+    deleteOlderThan(meterId: string, time: string): string[] {
+        const images = this.database.prepare('SELECT image FROM reading WHERE meter_id = ? AND time < ? AND image IS NOT NULL').all(meterId, time) as {image: string}[];
+        this.database.prepare('DELETE FROM reading WHERE meter_id = ? AND time < ?').run(meterId, time);
 
         return images.map((row) => row.image);
     }
@@ -116,22 +119,72 @@ export default class HistoryStore {
         return (rows as unknown as ReadingRowInterface[]).map((row) => HistoryStore.toReading(row));
     }
 
-    /** Values over time for charts: accepted and manual readings since the given time. */
-    getSeries(meterId: string, since: string): {time: string; value: number}[] {
-        return this.database.prepare(`
-            SELECT time, value FROM reading
-            WHERE meter_id = ? AND time >= ? AND value IS NOT NULL AND status IN ('ok', 'manual')
-            ORDER BY time
-        `).all(meterId, since) as {time: string; value: number}[];
+    /**
+     * Values of a register over time for charts: accepted and manual results since the given time. More than limit values
+     * are thinned out evenly; the first and the last stay.
+     */
+    getSeries(meterId: string, registerId: string, since: string, limit: number = 1000): {time: string; value: number}[] {
+        const rows = this.database.prepare(`
+            SELECT reading.time AS time, json_extract(entry.value, '$.value') AS value
+            FROM reading, json_each(reading.registers) AS entry
+            WHERE reading.meter_id = ? AND reading.time >= ?
+              AND json_extract(entry.value, '$.registerId') = ?
+              AND json_extract(entry.value, '$.value') IS NOT NULL
+              AND json_extract(entry.value, '$.status') IN ('ok', 'manual')
+            ORDER BY reading.time
+        `).all(meterId, since, registerId) as {time: string; value: number}[];
+
+        const step = Math.max(1, (rows.length - 1) / Math.max(1, limit - 1));
+        const kept = rows.length <= limit ? rows : Array.from({length: limit}, (_, index) => rows[Math.round(index * step)]);
+
+        // plain objects: the rows of node:sqlite have no prototype and cannot go to a client component
+        return kept.map((row) => ({time: row.time, value: row.value}));
     }
 
-    getState(meterId: string): MeterStateInterface | null {
+    getState(meterId: string, registerId: string): MeterStateInterface | null {
         const row = this.database.prepare(`
-            SELECT meter_id AS "meterId", value, time, rejections, rejected_text AS "rejectedText"
-            FROM meter_state WHERE meter_id = ?
-        `).get(meterId) as MeterStateInterface | undefined;
+            SELECT meter_id AS "meterId", register_id AS "registerId", value, time, rejections, rejected_text AS "rejectedText"
+            FROM register_state WHERE meter_id = ? AND register_id = ?
+        `).get(meterId, registerId) as MeterStateInterface | undefined;
 
-        return row ?? null;
+        return row === undefined ? null : {...row};
+    }
+
+    /**
+     * Version 2 had one value per meter: the values of the readings and of meter_state become the results of the
+     * register "value", which every meter of version 2 gets as its first register.
+     */
+    protected migrate(): void {
+        const columns = (this.database.prepare('PRAGMA table_info(reading)').all() as {name: string}[]).map((column) => column.name);
+        if (columns.includes('registers') === false) {
+            this.database.exec(`
+                BEGIN;
+                ALTER TABLE reading ADD COLUMN registers TEXT NOT NULL DEFAULT '[]';
+                UPDATE reading SET registers = json_array(json_object(
+                    'error', CASE WHEN status = 'error' THEN NULL ELSE error END,
+                    'errorValues', json(CASE WHEN status = 'error' THEN '{}' ELSE error_values END),
+                    'rate', rate,
+                    'recognized', recognized,
+                    'registerId', 'value',
+                    'status', status,
+                    'text', text,
+                    'value', value
+                ));
+                UPDATE reading SET error = NULL, error_values = '{}' WHERE status != 'error';
+                COMMIT;
+            `);
+        }
+
+        const old = this.database.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'meter_state'").get();
+        if (old !== undefined) {
+            this.database.exec(`
+                BEGIN;
+                INSERT OR IGNORE INTO register_state (meter_id, register_id, value, time, rejections, rejected_text)
+                SELECT meter_id, 'value', value, time, rejections, rejected_text FROM meter_state;
+                DROP TABLE meter_state;
+                COMMIT;
+            `);
+        }
     }
 
     /** Image names of a meter beyond the newest ones to keep. */
@@ -162,15 +215,15 @@ export default class HistoryStore {
     }
 
     protected static readonly SELECT = `
-        SELECT id, meter_id AS "meterId", time, status, value, recognized, text, rate, error, error_values AS "errorValues",
-               regions, alignment, duration_ms AS "durationMs", image
+        SELECT id, meter_id AS "meterId", time, status, error, error_values AS "errorValues", regions, registers, alignment, duration_ms AS "durationMs", image
         FROM reading`;
 
     setState(state: MeterStateInterface): void {
         this.database.prepare(`
-            INSERT INTO meter_state (meter_id, value, time, rejections, rejected_text) VALUES (?, ?, ?, ?, ?)
-            ON CONFLICT (meter_id) DO UPDATE SET value = excluded.value, time = excluded.time, rejections = excluded.rejections, rejected_text = excluded.rejected_text
-        `).run(state.meterId, state.value, state.time, state.rejections, state.rejectedText);
+            INSERT INTO register_state (meter_id, register_id, value, time, rejections, rejected_text) VALUES (?, ?, ?, ?, ?, ?)
+            ON CONFLICT (meter_id, register_id) DO UPDATE
+            SET value = excluded.value, time = excluded.time, rejections = excluded.rejections, rejected_text = excluded.rejected_text
+        `).run(state.meterId, state.registerId, state.value, state.time, state.rejections, state.rejectedText);
     }
 
     protected static toReading(row: ReadingRowInterface): ReadingInterface {
@@ -182,13 +235,10 @@ export default class HistoryStore {
             id:          row.id,
             image:       row.image,
             meterId:     row.meterId,
-            rate:        row.rate,
-            recognized:  row.recognized,
             regions:     JSON.parse(row.regions),
+            registers:   JSON.parse(row.registers) as RegisterResultInterface[],
             status:      row.status as ReadingStatusEnum,
-            text:        row.text,
             time:        row.time,
-            value:       row.value,
         };
     }
 

@@ -12,12 +12,22 @@ meter-reader reads analog meters from a camera picture. The camera, for example 
 You set everything in the web UI, down to the last detail:
 
 - **Meters**: as many as you like, each with its own camera URL, interval, picture adjustments and Home Assistant entities.
+- **Registers**: a meter can have several rows of digits, for example high and low tariff of a heating meter; each is read from the same picture, checked on its own and sent as its own sensor.
 - **Picture and regions**: rotate, mirror, fine rotation and boxes for digits and pointers drawn right on the current camera picture, with a live preview of the recognition.
 - **Image adjustments**: brightness, contrast, gamma, saturation, sharpness, grayscale, invert, auto contrast and contrast per region.
 - **Alignment**: reference marks that move and turn every picture before reading when the camera shifted a little.
 - **Models**: digits and pointers, version of your choice, hint on new versions, update per click or automatically.
 - **Plausibility**: rising values only, largest change per minute or absolute, jitter filter, filling unreadable positions.
 - **Home Assistant**: entities for value, raw value, consumption per minute, status, error, last reading, picture and a button to read now.
+
+## Why I replaced AI-on-the-edge
+
+On the ESP32-CAM, AI-on-the-edge does everything at once: picture, image processing, recognition with TensorFlow Lite, web UI and MQTT – on a microcontroller with a few megabytes of memory. That kept the little chip constantly busy, and for me it never ran really reliably. The models themselves are good, so meter-reader keeps using them – just on the server.
+
+- **The camera stays dumb**: ESPHome serves a snapshot over HTTP and switches the flash – nothing more
+- **Traceable**: every reading is kept with its picture in the history, so a wrong value can be explained by its image
+- **One container for all meters**: water, gas, heat or electricity, each with its own camera and interval
+- Years ago I failed with ai-digit to train a network for meter digits myself. This time I use the trained models of AI-on-the-edge
 
 ## Who is it for?
 
@@ -28,8 +38,8 @@ For anyone who wants a meter without a smart meter interface in Home Assistant a
 1. On every interval meter-reader fetches the picture from the snapshot URL.
 2. The picture is turned, mirrored, aligned with the references and adjusted.
 3. Every region is cut out, scaled to the input of the model and recognised.
-4. The positions become one number; a roll between two digits is decided by the next lower position, as in AI-on-the-edge.
-5. The plausibility check compares it with the last value and rejects outliers.
+4. The positions of every register become one number; a roll between two digits is decided by the next lower position, as in AI-on-the-edge.
+5. The plausibility check compares every register with its last value and rejects outliers.
 6. Value, status and picture go to Home Assistant via MQTT, the reading and its pictures go to the history.
 
 All data lives in one config folder: `settings.yaml`, the SQLite database with the history, the models, the references and the pictures.

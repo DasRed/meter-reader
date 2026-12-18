@@ -15,5 +15,5 @@ export default async function previewMeterSettings(meterId: string, data: FormDa
         throw new Error(`Unknown meter ${meterId}.`);
     }
 
-    return new MeterLayoutService(runtime).previewSettings(FormReader.apply(meter, data, MeterFormSections.all()), source);
+    return new MeterLayoutService(runtime).previewSettings(FormReader.apply(meter, data, MeterFormSections.withRegisters(meter)), source);
 }

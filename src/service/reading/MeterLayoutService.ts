@@ -119,9 +119,8 @@ export default class MeterLayoutService {
             image:       '',
             pictureTime: null,
             regions:     [],
+            registers:   [],
             status:      null,
-            text:        null,
-            value:       null,
             width:       0,
         };
 
@@ -146,9 +145,8 @@ export default class MeterLayoutService {
             const {reading}    = await this.runtime.reader.read(draft, {raw, save: false});
             result.error       = reading.error;
             result.errorValues = reading.errorValues;
+            result.registers   = reading.registers;
             result.status      = reading.status;
-            result.text        = reading.text;
-            result.value       = reading.value;
             result.regions     = await this.regionPreviews(draft, processed, reading);
         }
         result.durationMs = performance.now() - started;

@@ -359,6 +359,19 @@
     min-width: 0;
 }
 
+/* two sections side by side on very wide screens, for example picture and history; each one is a page of its own */
+.section-pair {
+    display: grid;
+    container-type: inline-size;
+}
+
+@container (min-width: 100rem) {
+    .section-pair {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 3rem;
+    }
+}
+
 @container (min-width: 56rem) {
     .section:not(.is-wide) {
         grid-template-columns: minmax(12rem, 17rem) minmax(0, 1fr);

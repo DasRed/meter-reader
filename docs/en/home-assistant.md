@@ -28,20 +28,27 @@ After saving, meter-reader connects right away. The page and `/api/health` show 
 
 ## Entities
 
-Every meter becomes a device with these entities, `<id>` is the id of the meter:
+Every meter becomes a device. Every [register](meters.md) adds three entities, `<entity>` is the entity id of the register without the ending `_value`:
 
 | Entity                      | Content                                                      |
 |-----------------------------|--------------------------------------------------------------|
-| `sensor.<id>_value`         | accepted value with unit, device class and state class       |
-| `sensor.<id>_raw`           | last text read, rejected values included (diagnostic)        |
-| `sensor.<id>_rate`          | consumption per minute                                       |
-| `sensor.<id>_status`        | `ok`, `rejected`, `error` or `manual` (diagnostic)           |
-| `sensor.<id>_error`         | reason of an error or rejection (diagnostic)                 |
+| `sensor.<entity>_value`     | accepted value with unit, device class and state class       |
+| `sensor.<entity>_raw`       | last text read, rejected values included (diagnostic)        |
+| `sensor.<entity>_rate`      | consumption per minute                                       |
+
+Once per meter, named after the first register (`<id>` on a meter with one register):
+
+| Entity                      | Content                                                      |
+|-----------------------------|--------------------------------------------------------------|
+| `sensor.<id>_status`        | `ok`, `rejected`, `error` or `manual`, the worst of all registers (diagnostic) |
+| `sensor.<id>_error`         | reason of an error or rejection, per register (diagnostic)   |
 | `sensor.<id>_last_reading`  | time of the last reading (diagnostic)                        |
 | `button.<id>_read`          | read now                                                     |
 | `image.<id>`                | processed picture of the last reading, can be switched off   |
 
-The page Home Assistant lists the ids of all meters. In the settings of a meter, section Home Assistant, you set unit, device class, state class, icon, precision and the entity id of the value sensor.
+The page Home Assistant lists the ids of all meters. In the settings of a meter, section Home Assistant, you set unit, device class, state class, icon and precision for all registers, and the entity id of the value sensor at each register.
+
+Every register is a sensor of its own with state class `total_increasing`. So high and low tariff go into the energy dashboard separately, get their own utility meters, or are added up in a template sensor. With several registers the sensors are named after the register, for example "Heating High tariff".
 
 > [!IMPORTANT]
 > Home Assistant uses the entity id only when it creates the entity. If an entity with the same id exists, for example from AI-on-the-edge, Home Assistant appends `_2`. Remove or rename the old entity first if the new one should take over its id.
@@ -51,7 +58,7 @@ The page Home Assistant lists the ids of all meters. In the settings of a meter,
 To keep statistics, utility meters and the energy dashboard running:
 
 1. In Home Assistant rename the old entity, e.g. `sensor.wasserzahler_value` to `sensor.wasserzahler_value_old`.
-2. In meter-reader enter the entity id `wasserzahler_value` at the meter, section Home Assistant, and save.
+2. In meter-reader enter the entity id `wasserzahler_value` at the register of the meter and save.
 3. On the page Home Assistant press **Send discovery again**. The new entity gets the freed id.
 4. Set the meter reading by hand in the overview, so the plausibility check has a base.
 
@@ -62,9 +69,10 @@ Utility meters and the energy dashboard point at the entity id and continue with
 | Topic                                 | Content                                                  |
 |---------------------------------------|----------------------------------------------------------|
 | `meter-reader/availability`           | `online` or `offline` (last will)                        |
-| `meter-reader/<id>/value`             | accepted value as number                                 |
-| `meter-reader/<id>/state`             | JSON with text, status, error, rate and time             |
+| `meter-reader/<id>/<register>/value`  | accepted value of the register as number                 |
+| `meter-reader/<id>/<register>/state`  | JSON with text, status, error, rate, value and time      |
+| `meter-reader/<id>/state`             | JSON with status, error and time of the whole reading    |
 | `meter-reader/<id>/image`             | JPEG of the last reading                                 |
 | `meter-reader/<id>/read`              | `PRESS` starts a reading                                 |
 
-When a meter is deleted, meter-reader also removes its entities from Home Assistant.
+`<register>` is the id of the register, `value` for the first one. When a meter or a register is deleted, meter-reader also removes its entities from Home Assistant.

@@ -162,9 +162,11 @@ export default class MQTTPublisher {
                     topics.push(message.topic);
                 }
 
-                const state = this.history.getState(meter.id);
-                if (state !== null) {
-                    await this.client.publishAsync(HomeAssistantDiscovery.valueTopic(settings, meter), state.value.toFixed(MeterDecimals.of(meter)), {qos: 1, retain: true});
+                for (const register of meter.registers) {
+                    const state = this.history.getState(meter.id, register.id);
+                    if (state !== null) {
+                        await this.client.publishAsync(HomeAssistantDiscovery.valueTopic(settings, meter, register), state.value.toFixed(MeterDecimals.of(meter, register)), {qos: 1, retain: true});
+                    }
                 }
             }
         }
@@ -176,25 +178,53 @@ export default class MQTTPublisher {
         this.history.writeValue(PUBLISHED_KEY, topics);
     }
 
+    /** An error key with its values as one line for Home Assistant, null without error. */
+    protected static message(error: string | null, values: Record<string, string>): string | null {
+        if (error === null) {
+            return null;
+        }
+
+        return Object.keys(values).length === 0 ? error : `${error}: ${Object.entries(values).map(([key, value]) => `${key}=${value}`).join(', ')}`;
+    }
+
     async publishReading(meter: MeterInterface, reading: ReadingInterface, image: Uint8Array | null): Promise<void> {
         if (this.client?.connected !== true || this.settings === null || meter.homeAssistant.enabled === false) {
             return;
         }
 
         const settings = this.settings.mqtt;
-        const decimals = MeterDecimals.of(meter);
         try {
-            if (reading.value !== null) {
-                await this.client.publishAsync(HomeAssistantDiscovery.valueTopic(settings, meter), reading.value.toFixed(decimals), {qos: 1, retain: true});
+            const errors: string[] = [];
+            for (const result of reading.registers) {
+                const register = meter.registers.find((entry) => entry.id === result.registerId);
+                if (register === undefined) {
+                    continue;
+                }
+
+                const decimals = MeterDecimals.of(meter, register);
+                const error    = MQTTPublisher.message(result.error, result.errorValues) ?? MQTTPublisher.message(reading.error, reading.errorValues);
+                if (result.error !== null) {
+                    errors.push(meter.registers.length > 1 ? `${register.name === '' ? register.id : register.name}: ${error}` : String(error));
+                }
+                if (result.value !== null) {
+                    await this.client.publishAsync(HomeAssistantDiscovery.valueTopic(settings, meter, register), result.value.toFixed(decimals), {qos: 1, retain: true});
+                }
+                await this.client.publishAsync(HomeAssistantDiscovery.registerStateTopic(settings, meter, register), JSON.stringify({
+                    message:    error ?? 'no error',
+                    rate:       result.rate === null ? null : Number(result.rate.toFixed(decimals + 2)),
+                    recognized: result.recognized,
+                    status:     result.status,
+                    text:       result.text,
+                    time:       reading.time,
+                    value:      result.value,
+                }), {qos: 1, retain: settings.retain});
             }
+
+            const error = MQTTPublisher.message(reading.error, reading.errorValues);
             await this.client.publishAsync(HomeAssistantDiscovery.stateTopic(settings, meter), JSON.stringify({
-                message:    reading.error === null ? 'no error' : `${reading.error}${Object.keys(reading.errorValues).length === 0 ? '' : `: ${Object.entries(reading.errorValues).map(([key, value]) => `${key}=${value}`).join(', ')}`}`,
-                rate:       reading.rate === null ? null : Number(reading.rate.toFixed(decimals + 2)),
-                recognized: reading.recognized,
-                status:     reading.status,
-                text:       reading.text,
-                time:       reading.time,
-                value:      reading.value,
+                message: error ?? (errors.length === 0 ? 'no error' : errors.join('; ')),
+                status:  reading.status,
+                time:    reading.time,
             }), {qos: 1, retain: settings.retain});
 
             if (image !== null && meter.homeAssistant.publishImage) {

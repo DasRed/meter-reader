@@ -4,7 +4,7 @@ import LanguageSwitcher from '@/component/layout/LanguageSwitcher';
 import ThemeToggle from '@/component/layout/ThemeToggle';
 import getRuntime from '@/lib/getRuntime';
 import type NavMeterInterface from '@/model/ui/NavMeterInterface';
-import ValueFormat from '@/service/ui/ValueFormat';
+import MeterValueText from '@/service/ui/MeterValueText';
 import {getLocale} from 'next-intl/server';
 import Link from 'next/link';
 
@@ -20,7 +20,7 @@ export default async function AppShell({children}: AppShellPropsInterface): Prom
     const meters: NavMeterInterface[] = settings.meters.map((meter) => ({
         id:    meter.id,
         name:  meter.name,
-        value: `${ValueFormat.format(runtime.history.getState(meter.id)?.value ?? null, meter.homeAssistant.precision, locale)} ${meter.homeAssistant.unit}`,
+        value: MeterValueText.of(meter, (registerId) => runtime.history.getState(meter.id, registerId), locale),
     }));
 
     return (

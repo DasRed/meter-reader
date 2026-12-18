@@ -8,7 +8,11 @@ section: Verwendung
 
 Ein Zähler läuft nur vorwärts und nicht beliebig schnell. Die Plausibilitätsprüfung vergleicht jede Ablesung mit dem letzten übernommenen Wert und schützt Home Assistant vor Ausreißern, etwa durch eine Spiegelung oder eine halb gedrehte Rolle.
 
+Hat ein Zähler mehrere [Zählwerke](meters.md), prüft meter-reader jedes für sich mit seinen eigenen Einstellungen und seinem eigenen letzten Wert. Wird ein Zählwerk verworfen, bleibt der Wert des anderen trotzdem übernommen; der Status der Ablesung ist der schlechteste der Zählwerke.
+
 ## Einstellungen
+
+Du findest sie in den Einstellungen des Zählers beim jeweiligen Zählwerk.
 
 | Einstellung                 | Standard     | Beschreibung                                                                            |
 |-----------------------------|--------------|-----------------------------------------------------------------------------------------|

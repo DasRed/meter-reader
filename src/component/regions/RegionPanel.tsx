@@ -16,6 +16,7 @@ interface RegionPanelPropsInterface {
     onChange: (layout: MeterLayoutInterface) => void;
     onDuplicate: (id: string) => void;
     onMove: (id: string, direction: -1 | 1) => void;
+    onRegister: (id: string, register: string) => void;
     onRemove: (id: string) => void;
     onSelect: (id: string) => void;
     results: PreviewRegionInterface[];
@@ -25,7 +26,7 @@ interface RegionPanelPropsInterface {
 const KEYS = ['x', 'y', 'width', 'height'] as const;
 
 // list of the regions and references, with the numbers of the selected one
-export default function RegionPanel({boxes, layout, onArea, onChange, onDuplicate, onMove, onRemove, onSelect, results, selected}: RegionPanelPropsInterface): React.JSX.Element {
+export default function RegionPanel({boxes, layout, onArea, onChange, onDuplicate, onMove, onRegister, onRemove, onSelect, results, selected}: RegionPanelPropsInterface): React.JSX.Element {
     const t      = useTranslations('regions');
     const box    = boxes.find((entry) => entry.id === selected);
     const region = layout.regions.find((entry) => entry.id === selected);
@@ -52,6 +53,14 @@ export default function RegionPanel({boxes, layout, onArea, onChange, onDuplicat
                                 <span className="field-hint">{t('Name')}</span>
                                 <input className="input" value={region.name} onChange={(event) => rename(event.target.value)}/>
                             </label>
+                            {layout.registers.length > 1 ? (
+                                <label className="field">
+                                    <span className="field-hint">{t('Register')}</span>
+                                    <select className="select" value={region.register} onChange={(event) => onRegister(region.id, event.target.value)}>
+                                        {layout.registers.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
+                                    </select>
+                                </label>
+                            ) : null}
                             <label className="field">
                                 <span className="field-hint">{t('Kind')}</span>
                                 <select className="select" value={region.kind} onChange={(event) => kind(event.target.value as RegionKindEnum)}>
@@ -88,7 +97,7 @@ export default function RegionPanel({boxes, layout, onArea, onChange, onDuplicat
                             <button type="button" className="region-pick" onClick={() => onSelect(entry.id)}>
                                 {result === undefined ? <span className="chip">{entry.label}</span> : <img src={result.image} alt="" width={40} style={{borderRadius: '0.3rem'}}/>}
                                 <span className="small">
-                                    {entry.kind === EditorBoxKindEnum.REFERENCE ? t('Reference {label}', {label: entry.label}) : layout.regions.find((item) => item.id === entry.id)?.name}
+                                    {entry.kind === EditorBoxKindEnum.REFERENCE ? t('Reference {label}', {label: entry.label}) : `${layout.registers.length > 1 ? `${entry.label} ` : ''}${layout.regions.find((item) => item.id === entry.id)?.name ?? ''}`}
                                     <span className="muted mono"> {entry.x},{entry.y} {entry.width}×{entry.height}</span>
                                 </span>
                                 <span className="mono">{result === undefined ? '' : `${result.digit ?? 'N'}`}</span>

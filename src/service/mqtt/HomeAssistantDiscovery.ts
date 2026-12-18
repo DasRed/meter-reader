@@ -1,21 +1,27 @@
 import type MeterInterface from '@/model/meter/MeterInterface';
+import type MeterRegisterInterface from '@/model/meter/MeterRegisterInterface';
 import type MQTTSettingsInterface from '@/model/settings/MQTTSettingsInterface';
 import MeterDecimals from '@/service/reading/MeterDecimals';
+import SettingsDefaults from '@/service/settings/SettingsDefaults';
+import RegisterName from '@/service/ui/RegisterName';
 
 interface DiscoveryMessageInterface {
     payload: Record<string, unknown>;
     topic: string;
 }
 
-/** Discovery messages of the entities of a meter: value, raw value, rate, status, error, last reading, image and a read button. */
+/**
+ * Discovery messages of a meter: one device with value, raw value and rate per register, and status, error, last
+ * reading, image and a read button for the whole meter. The register "value" keeps the unique ids of version 2.
+ */
 export default class HomeAssistantDiscovery {
     static availabilityTopic(mqtt: MQTTSettingsInterface): string {
         return `${mqtt.baseTopic}/availability`;
     }
 
-    /** Object id without domain that the other entities of a meter start with. */
-    protected static base(meter: MeterInterface): string {
-        const entityId = HomeAssistantDiscovery.objectId(meter);
+    /** Object id without domain that the other entities of a register start with. */
+    protected static base(register: MeterRegisterInterface, meter: MeterInterface): string {
+        const entityId = HomeAssistantDiscovery.objectId(meter, register);
 
         return entityId.endsWith('_value') ? entityId.slice(0, -'_value'.length) : entityId;
     }
@@ -28,11 +34,17 @@ export default class HomeAssistantDiscovery {
         return `${mqtt.baseTopic}/${meter.id}/image`;
     }
 
+    /** Key of an entity of a register in topics and unique ids: the first register of version 2 has none. */
+    protected static key(register: MeterRegisterInterface, name: string): string {
+        return register.id === SettingsDefaults.FIRST_REGISTER ? name : `${register.id.replaceAll('-', '_')}_${name}`;
+    }
+
     static messages(mqtt: MQTTSettingsInterface, meter: MeterInterface, version: string): DiscoveryMessageInterface[] {
         const unique     = `meter_reader_${meter.id.replaceAll('-', '_')}`;
-        const base       = HomeAssistantDiscovery.base(meter);
+        const base       = HomeAssistantDiscovery.base(meter.registers[0], meter);
         const stateTopic = HomeAssistantDiscovery.stateTopic(mqtt, meter);
         const ha         = meter.homeAssistant;
+        const several    = meter.registers.length > 1;
         const shared     = {
             availability_topic: HomeAssistantDiscovery.availabilityTopic(mqtt),
             device:             {
@@ -49,41 +61,61 @@ export default class HomeAssistantDiscovery {
             },
         };
         const topic      = (component: string, key: string): string => `${mqtt.discoveryPrefix}/${component}/${unique}/${key}/config`;
-        const value: Record<string, unknown> = {
-            ...shared,
-            default_entity_id:           `sensor.${HomeAssistantDiscovery.objectId(meter)}`,
-            json_attributes_topic:       stateTopic,
-            name:                        null,
-            state_topic:                 HomeAssistantDiscovery.valueTopic(mqtt, meter),
-            suggested_display_precision: Math.min(ha.precision, MeterDecimals.of(meter)),
-            unique_id:                   `${unique}_value`,
-        };
-        for (const [key, setting] of [['device_class', ha.deviceClass], ['icon', ha.icon], ['state_class', ha.stateClass], ['unit_of_measurement', ha.unit]] as const) {
-            if (setting !== '') {
-                value[key] = setting;
-            }
-        }
+        const messages: DiscoveryMessageInterface[] = [];
 
-        const messages: DiscoveryMessageInterface[] = [
-            {payload: value, topic: topic('sensor', 'value')},
-            {
-                payload: {...shared, default_entity_id: `sensor.${base}_raw`, entity_category: 'diagnostic', icon: 'mdi:numeric', name: 'Raw value', state_topic: stateTopic, unique_id: `${unique}_raw`, value_template: '{{ value_json.text }}'},
-                topic:   topic('sensor', 'raw'),
-            },
-            {
-                payload: {
-                    ...shared,
-                    default_entity_id:   `sensor.${base}_rate`,
-                    icon:                'mdi:speedometer',
-                    name:                'Rate',
-                    state_class:         'measurement',
-                    state_topic:         stateTopic,
-                    unique_id:           `${unique}_rate`,
-                    unit_of_measurement: ha.unit === '' ? '/min' : `${ha.unit}/min`,
-                    value_template:      '{{ value_json.rate if value_json.rate is not none else 0 }}',
+        meter.registers.forEach((register, index) => {
+            const name          = RegisterName.of(register, index, (number) => `Register ${number}`);
+            const registerBase  = HomeAssistantDiscovery.base(register, meter);
+            const registerState = HomeAssistantDiscovery.registerStateTopic(mqtt, meter, register);
+            const key           = (entity: string): string => HomeAssistantDiscovery.key(register, entity);
+            const value: Record<string, unknown> = {
+                ...shared,
+                default_entity_id:           `sensor.${HomeAssistantDiscovery.objectId(meter, register)}`,
+                json_attributes_topic:       registerState,
+                name:                        several ? name : null,
+                state_topic:                 HomeAssistantDiscovery.valueTopic(mqtt, meter, register),
+                suggested_display_precision: Math.min(ha.precision, MeterDecimals.of(meter, register)),
+                unique_id:                   `${unique}_${key('value')}`,
+            };
+            for (const [field, setting] of [['device_class', ha.deviceClass], ['icon', ha.icon], ['state_class', ha.stateClass], ['unit_of_measurement', ha.unit]] as const) {
+                if (setting !== '') {
+                    value[field] = setting;
+                }
+            }
+
+            messages.push(
+                {payload: value, topic: topic('sensor', key('value'))},
+                {
+                    payload: {
+                        ...shared,
+                        default_entity_id: `sensor.${registerBase}_raw`,
+                        entity_category:   'diagnostic',
+                        icon:              'mdi:numeric',
+                        name:              several ? `${name} raw value` : 'Raw value',
+                        state_topic:       registerState,
+                        unique_id:         `${unique}_${key('raw')}`,
+                        value_template:    '{{ value_json.text }}',
+                    },
+                    topic:   topic('sensor', key('raw')),
                 },
-                topic:   topic('sensor', 'rate'),
-            },
+                {
+                    payload: {
+                        ...shared,
+                        default_entity_id:   `sensor.${registerBase}_rate`,
+                        icon:                'mdi:speedometer',
+                        name:                several ? `${name} rate` : 'Rate',
+                        state_class:         'measurement',
+                        state_topic:         registerState,
+                        unique_id:           `${unique}_${key('rate')}`,
+                        unit_of_measurement: ha.unit === '' ? '/min' : `${ha.unit}/min`,
+                        value_template:      '{{ value_json.rate if value_json.rate is not none else 0 }}',
+                    },
+                    topic:   topic('sensor', key('rate')),
+                },
+            );
+        });
+
+        messages.push(
             {
                 payload: {...shared, default_entity_id: `sensor.${base}_status`, entity_category: 'diagnostic', icon: 'mdi:list-status', name: 'Status', state_topic: stateTopic, unique_id: `${unique}_status`, value_template: '{{ value_json.status }}'},
                 topic:   topic('sensor', 'status'),
@@ -100,7 +132,7 @@ export default class HomeAssistantDiscovery {
                 payload: {...shared, command_topic: HomeAssistantDiscovery.commandTopic(mqtt, meter), default_entity_id: `button.${base}_read`, icon: 'mdi:camera', name: 'Read now', payload_press: 'PRESS', unique_id: `${unique}_read`},
                 topic:   topic('button', 'read'),
             },
-        ];
+        );
 
         if (ha.publishImage) {
             messages.push({
@@ -112,18 +144,24 @@ export default class HomeAssistantDiscovery {
         return messages;
     }
 
-    /** Object id of the value entity, reduced to what Home Assistant allows. */
-    static objectId(meter: MeterInterface): string {
-        const cleaned = meter.homeAssistant.entityId.toLowerCase().replace(/^sensor\./, '').replace(/[^a-z0-9_]/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '');
+    /** Object id of the value sensor of a register, reduced to what Home Assistant allows. */
+    static objectId(meter: MeterInterface, register: MeterRegisterInterface): string {
+        const cleaned = register.entityId.toLowerCase().replace(/^sensor\./, '').replace(/[^a-z0-9_]/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '');
 
-        return cleaned === '' ? `${meter.id.replaceAll('-', '_')}_value` : cleaned;
+        return cleaned === '' ? `${meter.id}_${register.id}`.replaceAll('-', '_') : cleaned;
     }
 
+    /** Value, raw value, rate and error of one register as JSON. */
+    static registerStateTopic(mqtt: MQTTSettingsInterface, meter: MeterInterface, register: MeterRegisterInterface): string {
+        return `${mqtt.baseTopic}/${meter.id}/${register.id}/state`;
+    }
+
+    /** Status, error and time of the whole reading as JSON. */
     static stateTopic(mqtt: MQTTSettingsInterface, meter: MeterInterface): string {
         return `${mqtt.baseTopic}/${meter.id}/state`;
     }
 
-    static valueTopic(mqtt: MQTTSettingsInterface, meter: MeterInterface): string {
-        return `${mqtt.baseTopic}/${meter.id}/value`;
+    static valueTopic(mqtt: MQTTSettingsInterface, meter: MeterInterface, register: MeterRegisterInterface): string {
+        return `${mqtt.baseTopic}/${meter.id}/${register.id}/value`;
     }
 }

@@ -37,7 +37,7 @@ Mit **Einrichtung abschließen** schreibt meter-reader die `settings.yaml` und f
 
 Die Weboberfläche schreibt alle Einstellungen nach `settings.yaml`. Du kannst die Datei auch von Hand bearbeiten; Kommentare bleiben beim Speichern erhalten. Nach einer Änderung von Hand startest du den Container neu.
 
-Jeder Wert, der in `settings.yaml` fehlt, kommt aus `settings.default.yaml`. Diese Datei beschreibt alle Werte mit Kommentaren und liegt bei jedem Start als Nachschlagewerk im Config-Ordner. Änderungen an dieser Kopie haben keine Wirkung.
+Jeder Wert, der in `settings.yaml` fehlt, kommt aus `settings.default.yaml`. Diese Datei gehört zur App und beschreibt alle Werte mit Kommentaren. Beim ersten Speichern entsteht `settings.yaml` als Kopie davon, die Beschreibungen hast du also direkt in deiner Datei.
 
 Eine kleine `settings.yaml` reicht also, etwa:
 
@@ -65,15 +65,14 @@ meters:
 | `mqtt`          | Broker, Anmeldung, Client-ID, Topics und Discovery                                              | Home Assistant    |
 | `models`        | Repository, Prüfintervall, automatische Updates, ältere Versionen und die gewählte Datei je Typ | Modelle           |
 | `kinds`         | Einheit, Icon, Geräteklasse und größte Änderung je Zählerart                                    | nur in der Datei  |
-| `meterDefaults` | Vorlage für jeden Zähler: alle Werte, die ein Zähler nicht selbst setzt                         | nur in der Datei  |
-| `meters`        | die Zähler mit Kamera, Bild, Bereichen, Erkennung, Plausibilität und Home Assistant             | Zähler            |
+| `meterDefaults` | Vorlage für jeden Zähler; `value` und `plausibility` gelten für jedes Zählwerk                  | nur in der Datei  |
+| `meters`        | die Zähler mit Kamera, Bild, Bereichen, Erkennung, Zählwerken (`registers`) und Home Assistant  | Zähler            |
 
 ### Allgemein
 
 | Schlüssel                  | Standard | Beschreibung                                                                                                 |
 |----------------------------|----------|--------------------------------------------------------------------------------------------------------------|
 | `general.schedulerEnabled` | `false`  | Zähler im Intervall lesen; aus liest nur auf Anforderung, per Knopf oder MQTT. Der Assistent schaltet es ein |
-| `general.historyDays`      | `90`     | Ablesungen, die älter sind, werden mit ihren Bildern gelöscht                                                |
 | `general.imagesKept`       | `100`    | Bilder je Zähler; ist die Zahl erreicht, wird das älteste gelöscht. `0` speichert keine Bilder               |
 
 ### MQTT
@@ -109,10 +108,10 @@ Die Werte eines Zählers sind in `meterDefaults` von `settings.default.yaml` ein
 
 Bilder und Ablesungen rotieren, es wächst nichts unbegrenzt:
 
-- Jede Ablesung speichert das Kamerabild und das bearbeitete Bild unter `images/<zähler>/`. Sind mehr als `general.imagesKept` vorhanden, wird das älteste Paar gelöscht.
-- Ablesungen, die älter als `general.historyDays` sind, werden einmal pro Stunde aus der Datenbank gelöscht, zusammen mit ihren Bildern.
+- Jede Ablesung speichert das Kamerabild und das bearbeitete Bild unter `images/<zähler>/`. Sind mehr als `general.imagesKept` vorhanden, wird das älteste Paar gelöscht. Das stellst du im Assistenten und auf der Seite System ein.
+- Ablesungen, die älter als `historyDays` des Zählers sind, werden einmal pro Stunde aus der Datenbank gelöscht, zusammen mit ihren Bildern. Standard sind 30 Tage, erlaubt sind 3 bis 365. Das stellst du je Zähler in seinen Einstellungen unter **Allgemein** ein.
 
-Beides stellst du im Assistenten und auf der Seite System ein.
+Ältere Versionen hatten `general.historyDays` für alle Zähler. Der Wert wird beim ersten Start entfernt, jeder Zähler bekommt danach seine eigenen 30 Tage, bis du es änderst.
 
 ## Datenbank
 

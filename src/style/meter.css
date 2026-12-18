@@ -303,27 +303,53 @@
     height: 14rem;
 }
 
-.chart-line {
-    fill: none;
+/* recharts sets its colours as attributes, CSS wins over them; the tooltip has inline styles */
+.chart .chart-series .recharts-area-curve {
     stroke: var(--accent);
     stroke-width: 2;
-    vector-effect: non-scaling-stroke;
 }
 
-.chart-area {
-    fill: color-mix(in srgb, var(--accent) 14%, transparent);
+.chart .chart-series .recharts-area-area {
+    fill: var(--accent);
+    fill-opacity: 0.14;
 }
 
-.chart-grid {
+.chart .chart-grid line,
+.chart .recharts-cartesian-axis-line,
+.chart .recharts-cartesian-axis-tick-line {
     stroke: var(--line);
-    stroke-width: 1;
-    vector-effect: non-scaling-stroke;
 }
 
-.chart text {
+.chart .recharts-cartesian-axis-tick-value {
     fill: var(--text-muted);
     font-family: var(--font-mono);
     font-size: 11px;
+}
+
+.chart .recharts-active-dot circle {
+    fill: var(--accent);
+    stroke: var(--surface);
+}
+
+.chart .recharts-tooltip-cursor {
+    stroke: var(--line-strong);
+}
+
+.chart-tooltip .recharts-default-tooltip {
+    border: 1px solid var(--line) !important;
+    border-radius: var(--radius-small);
+    background: var(--surface) !important;
+    box-shadow: var(--shadow);
+    font-family: var(--font-mono);
+    font-size: 12px;
+}
+
+.chart-tooltip .recharts-tooltip-label {
+    color: var(--text-muted);
+}
+
+.chart-tooltip .recharts-tooltip-item {
+    color: var(--text) !important;
 }
 
 .log {
@@ -430,4 +456,73 @@
         max-height: calc(100dvh - 8.5rem);
         overflow-y: auto;
     }
+}
+
+/* --- registers in the settings: an accordion, one item per register --- */
+.accordion {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--line);
+}
+
+.accordion-item {
+    border-bottom: 1px solid var(--line);
+    scroll-margin-top: 8.5rem;
+}
+
+.accordion-item > summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.3rem 0.8rem;
+    padding-block: 0.9rem;
+    cursor: pointer;
+    list-style: none;
+}
+
+.accordion-item > summary::-webkit-details-marker {
+    display: none;
+}
+
+.accordion-title {
+    font-weight: 600;
+}
+
+.accordion-meta {
+    flex: 1 1 14rem;
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    overflow-wrap: anywhere;
+}
+
+.accordion-icon {
+    align-self: center;
+    color: var(--text-muted);
+    transition: transform 0.15s ease;
+}
+
+.accordion-item[open] > summary .accordion-icon {
+    transform: rotate(180deg);
+}
+
+.accordion-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.4rem;
+    padding-block: 0.4rem 1.4rem;
+}
+
+.accordion-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.accordion-group > legend {
+    margin-bottom: 0.4rem;
+    padding: 0;
 }

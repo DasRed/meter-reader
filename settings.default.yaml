@@ -1,18 +1,16 @@
 # Default settings of meter-reader.
 #
 # The web UI writes the settings to settings.yaml in the config folder. Every value that is missing there is taken from
-# this file, so settings.yaml only needs the values you change. This file is copied to the config folder on every
-# start as a reference; changes to that copy have no effect.
+# this file, so settings.yaml only needs the values you change. It is part of the app; on the first save settings.yaml
+# starts as a copy of it, with all comments.
 
 # Format of the file, raised when the structure changes. Do not change it.
-version: 2
+version: 3
 
 general:
   # Read the meters on their interval. Off until the setup wizard is finished; without it meters are only read on
   # request (button "Read now" or the MQTT command).
   schedulerEnabled: false
-  # Readings older than this many days are deleted together with their pictures.
-  historyDays: 90
   # Pictures (raw and processed) kept per meter; the oldest are deleted first. 0 keeps no pictures.
   imagesKept: 100
 
@@ -25,7 +23,7 @@ mqtt:
   # Stored in plain text, protect the config folder.
   password: ""
   clientId: meter-reader
-  # Topic below which states, availability and commands live: <baseTopic>/<meter>/value and so on.
+  # Topic below which states, availability and commands live: <baseTopic>/<meter>/<register>/value and so on.
   baseTopic: meter-reader
   # Creates the entities in Home Assistant on its own.
   discoveryEnabled: true
@@ -109,6 +107,8 @@ kinds:
 meterDefaults:
   # Read this meter on its interval.
   enabled: true
+  # Readings older than this many days are deleted together with their pictures, 3 to 365.
+  historyDays: 30
   source:
     # Snapshot URL that returns a JPEG, e.g. http://192.168.1.50:8081/ for ESPHome.
     url: ""
@@ -164,9 +164,13 @@ meterDefaults:
     confidenceThreshold: 0.5
     # Stretches the contrast of every region on its own before it goes to the model.
     normalizeRegions: true
-    # Regions from the most to the least significant position, set in the editor:
-    # - {id, name, kind: digit|analog, x, y, width, height, counterClockwise}
+    # Regions from the most to the least significant position within their register, set in the editor:
+    # - {id, name, register, kind: digit|analog, x, y, width, height, counterClockwise}
     regions: []
+  # Defaults of every register (value and plausibility). A meter has one or more registers, e.g. high and low tariff
+  # of an electricity meter; every register has its own regions, value, plausibility and value sensor:
+  # registers:
+  #   - {id: value, name: "", entityId: water_value, value: {...}, plausibility: {...}}
   value:
     # Moves the decimal point: -3 makes 00793100 to 00793.100.
     decimalShift: 0
@@ -194,10 +198,8 @@ meterDefaults:
     # Accepts a rejected value after it was read this many times in a row, 0 = never.
     acceptAfterRejections: 0
   homeAssistant:
-    # Publish this meter via MQTT discovery.
+    # Publish this meter via MQTT discovery. The object id of every value sensor is entityId of its register.
     enabled: true
-    # Object id of the value entity; empty = <id>_value, e.g. sensor.water_value.
-    entityId: ""
     # Empty (null) takes the values of the kind.
     unit: null
     icon: null

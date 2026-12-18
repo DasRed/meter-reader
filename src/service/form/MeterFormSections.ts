@@ -1,8 +1,10 @@
 import FormFieldTypeEnum from '@/enum/FormFieldTypeEnum';
-import MaxRateTypeEnum from '@/enum/MaxRateTypeEnum';
 import MeterKindEnum from '@/enum/MeterKindEnum';
 import ModelTypeEnum from '@/enum/ModelTypeEnum';
 import type FormSectionInterface from '@/model/form/FormSectionInterface';
+import type MeterInterface from '@/model/meter/MeterInterface';
+import RegisterFormSections from '@/service/form/RegisterFormSections';
+import SettingsDefaults from '@/service/settings/SettingsDefaults';
 
 const CHECK  = FormFieldTypeEnum.CHECK;
 const NUMBER = FormFieldTypeEnum.NUMBER;
@@ -10,8 +12,13 @@ const RANGE  = FormFieldTypeEnum.RANGE;
 const SELECT = FormFieldTypeEnum.SELECT;
 const TEXT   = FormFieldTypeEnum.TEXT;
 
-/** Every setting of a meter except regions and references, which have their own editor. */
+/** Every setting of a meter except registers, regions and references, which have their own forms. */
 export default class MeterFormSections {
+    /** The sections of the meter and of every register it has, for reading a submitted form. */
+    static withRegisters(meter: Pick<MeterInterface, 'registers'>): FormSectionInterface[] {
+        return [...MeterFormSections.all(), ...meter.registers.flatMap((_register, index) => RegisterFormSections.all(index))];
+    }
+
     static all(): FormSectionInterface[] {
         return [
             {
@@ -30,6 +37,7 @@ export default class MeterFormSections {
                         type:    SELECT,
                     },
                     {hint: 'Off: the meter is neither read nor published', label: 'Enabled', name: 'enabled', type: CHECK},
+                    {hint: 'Older readings are deleted with their pictures, 3 to 365 days', label: 'Keep readings for days', max: SettingsDefaults.HISTORY_DAYS_MAX, min: SettingsDefaults.HISTORY_DAYS_MIN, name: 'historyDays', step: 1, type: NUMBER},
                 ],
                 id:     'general',
                 title:  'General',
@@ -119,41 +127,9 @@ export default class MeterFormSections {
                 title:       'Recognition',
             },
             {
-                description: 'How the positions become one number',
-                fields:      [
-                    {hint: 'Moves the decimal point; -3 puts the last three positions behind it', label: 'Decimal shift', max: 8, min: -8, name: 'value.decimalShift', step: 1, type: NUMBER},
-                    {hint: 'Pointer value from which the digit before the pointers counts as turning', label: 'Transition start', max: 9.9, min: 5, name: 'value.transitionStart', step: 0.1, type: NUMBER},
-                    {hint: 'Adds the fraction of the last position as one more decimal', label: 'Extended resolution', name: 'value.extendedResolution', type: CHECK},
-                    {hint: 'Unreadable leading positions are dropped instead of failing', label: 'Ignore leading unreadable positions', name: 'value.ignoreLeadingNaN', type: CHECK},
-                    {hint: 'The digit before the first pointer turns with the pointer instead of jumping', label: 'Last digit turns continuously', name: 'value.continuousLastDigit', type: CHECK},
-                ],
-                id:          'value',
-                title:       'Value',
-            },
-            {
-                description: 'Protects Home Assistant from misread values',
-                fields:      [
-                    {hint: 'Largest allowed change, 0 = no limit', label: 'Largest change', min: 0, name: 'plausibility.maxRate', step: 0.0001, type: NUMBER},
-                    {
-                        label:   'Largest change per',
-                        name:    'plausibility.maxRateType',
-                        options: [{label: 'Minute', value: MaxRateTypeEnum.PER_MINUTE}, {label: 'Reading', value: MaxRateTypeEnum.ABSOLUTE}],
-                        type:    SELECT,
-                    },
-                    {hint: 'Off: a lower value than the previous one is rejected', label: 'Allow falling values', name: 'plausibility.allowNegative', type: CHECK},
-                    {hint: 'Changes up to this many steps of the last decimal are ignored, 0 = off', label: 'Jitter threshold', max: 9, min: 0, name: 'plausibility.changeThreshold', step: 1, type: NUMBER},
-                    {hint: 'A rejected value is accepted after it was read this often in a row, 0 = never', label: 'Accept after rejections', max: 1000, min: 0, name: 'plausibility.acceptAfterRejections', step: 1, type: NUMBER},
-                    {hint: 'Minutes after which the previous value is no longer used, 0 = always', label: 'Previous value valid for', min: 0, name: 'plausibility.previousValueMaxAgeMinutes', step: 1, type: NUMBER},
-                    {hint: 'Unreadable positions (N) are taken from the previous value', label: 'Fill unreadable positions', name: 'plausibility.usePreviousForNaN', type: CHECK},
-                ],
-                id:          'plausibility',
-                title:       'Plausibility',
-            },
-            {
-                description: 'Entities that MQTT discovery creates for this meter',
+                description: 'The device in Home Assistant; every register adds its own value sensor',
                 fields:      [
                     {label: 'Publish to Home Assistant', name: 'homeAssistant.enabled', type: CHECK},
-                    {hint: 'Object id of the value sensor; it must not exist in Home Assistant yet', label: 'Entity id', name: 'homeAssistant.entityId', type: TEXT},
                     {label: 'Unit', name: 'homeAssistant.unit', placeholder: 'm³', type: TEXT},
                     {
                         label:   'Device class',

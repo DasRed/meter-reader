@@ -70,7 +70,6 @@ Alles, was du in der Weboberfläche einstellst, landet im gemounteten Ordner:
 | Pfad                    | Inhalt                                                       |
 |-------------------------|--------------------------------------------------------------|
 | `settings.yaml`         | Einstellungen: Zähler, Modelle, MQTT, Speicher und Zeitplan  |
-| `settings.default.yaml` | Standardwerte mit Beschreibung, nur zum Nachschlagen         |
 | `meter-reader.sqlite`   | Verlauf der Ablesungen und letzter Wert je Zähler            |
 | `models/`               | heruntergeladene TFLite-Modelle                              |
 | `references/`           | Ausschnitte der Referenzmarken je Zähler                     |

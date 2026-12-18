@@ -8,7 +8,11 @@ section: Usage
 
 A meter only runs forward and not arbitrarily fast. The plausibility check compares every reading with the last accepted value and protects Home Assistant from outliers, caused by a reflection or a half-turned roll.
 
+If a meter has several [registers](meters.md), meter-reader checks each one on its own with its own settings and its own last value. If one register is rejected, the value of the other is still accepted; the status of the reading is the worst of its registers.
+
 ## Settings
+
+You find them in the settings of the meter, at the register.
 
 | Setting                   | Default    | Description                                                                         |
 |---------------------------|------------|-------------------------------------------------------------------------------------|

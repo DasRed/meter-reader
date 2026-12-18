@@ -37,7 +37,7 @@ As long as there is no `settings.yaml` in the config folder, every page leads to
 
 The web UI writes all settings to `settings.yaml`. You can edit the file by hand too; comments are kept when it is saved. Restart the container after a change by hand.
 
-Every value missing in `settings.yaml` comes from `settings.default.yaml`. That file describes all values with comments and is put into the config folder as a reference on every start. Changes to that copy have no effect.
+Every value missing in `settings.yaml` comes from `settings.default.yaml`. That file is part of the app and describes all values with comments. On the first save `settings.yaml` starts as a copy of it, so the descriptions are right in your file.
 
 So a short `settings.yaml` is enough, for example:
 
@@ -65,15 +65,14 @@ meters:
 | `mqtt`          | broker, login, client id, topics and discovery                                         | Home Assistant |
 | `models`        | repository, check interval, automatic updates, older versions and the file per type    | Models         |
 | `kinds`         | unit, icon, device class and largest change per kind of meter                          | file only      |
-| `meterDefaults` | template for every meter: all values a meter does not set itself                       | file only      |
-| `meters`        | the meters with camera, picture, regions, recognition, plausibility and Home Assistant | Meters         |
+| `meterDefaults` | template for every meter; `value` and `plausibility` apply to every register           | file only      |
+| `meters`        | the meters with camera, picture, regions, recognition, registers and Home Assistant    | Meters         |
 
 ### General
 
 | Key                        | Default | Description                                                                                         |
 |----------------------------|---------|-----------------------------------------------------------------------------------------------------|
 | `general.schedulerEnabled` | `false` | read meters on their interval; off reads on request only, by button or MQTT. The wizard turns it on |
-| `general.historyDays`      | `90`    | older readings are deleted together with their pictures                                             |
 | `general.imagesKept`       | `100`   | pictures per meter; when the number is reached, the oldest is deleted. `0` keeps no pictures        |
 
 ### MQTT
@@ -109,10 +108,10 @@ The values of a meter are described one by one in `meterDefaults` of `settings.d
 
 Pictures and readings rotate, nothing grows without limit:
 
-- Every reading stores the camera picture and the processed picture in `images/<meter>/`. When there are more than `general.imagesKept`, the oldest pair is deleted.
-- Readings older than `general.historyDays` are deleted from the database once per hour, together with their pictures.
+- Every reading stores the camera picture and the processed picture in `images/<meter>/`. When there are more than `general.imagesKept`, the oldest pair is deleted. You set this in the wizard and on the page System.
+- Readings older than the meter's `historyDays` are deleted from the database once per hour, together with their pictures. The default is 30 days, 3 to 365 are allowed. You set it per meter in its settings under **General**.
 
-You set both in the wizard and on the page System.
+Older versions had `general.historyDays` for all meters. It is removed on the first start; afterwards every meter keeps its own 30 days until you change it.
 
 ## Database
 

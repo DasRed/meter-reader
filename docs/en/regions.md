@@ -29,6 +29,14 @@ The digit should fill the box with a small margin, also at top and bottom. The m
 
 The list next to the picture shows every box as the model gets it, with the recognised value.
 
+## Registers
+
+If the meter has several [registers](meters.md), choose under Regions with **New regions belong to** which register the next boxes belong to. A selected box moves to another one with **Register**. The boxes are then numbered per register, `2.3` is the third position of the second register.
+
+- The order of the positions counts per register; the arrows move a box within its register.
+- **Sort left to right** sorts every register on its own.
+- The result below the picture shows the value read for every register.
+
 ## Pointers
 
 Pointers get a square box around the whole dial. If the scale runs counter clockwise, tick **Scale runs counter clockwise** at the box. The position before the first pointer is decided with the help of the pointer, see transition start under [Set up a meter](meters.md#value).
@@ -38,6 +46,7 @@ Pointers get a square box around the whole dial. If the scale runs counter clock
 References are small, sharp marks next to the digits, for example a corner of the counter or a screw. With **Align with the references** meter-reader searches them in every picture and moves and turns the picture until they are back in place. That way the boxes fit even if the camera shifted a little.
 
 - Two references far apart give shift and rotation, one reference gives the shift only.
+- The search looks for the shape, not the brightness: a weaker flash or another exposure does not matter.
 - The cut-out of a reference is taken from the current picture on save. So save when the picture is good.
 - Search range and largest difference are set in the settings of the meter, section alignment.
 

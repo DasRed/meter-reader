@@ -69,9 +69,9 @@ export default class Runtime {
 
     protected async maintain(): Promise<void> {
         const settings = await this.settings.get();
-        const limit    = new Date(Date.now() - settings.general.historyDays * 24 * 60 * 60 * 1000).toISOString();
-        for (const image of this.history.deleteOlderThan(limit)) {
-            for (const meter of settings.meters) {
+        for (const meter of settings.meters) {
+            const limit = new Date(Date.now() - meter.historyDays * 24 * 60 * 60 * 1000).toISOString();
+            for (const image of this.history.deleteOlderThan(meter.id, limit)) {
                 await this.images.deleteReading(meter.id, image);
             }
         }
@@ -151,7 +151,6 @@ export default class Runtime {
         }
         this.started = true;
 
-        await this.settings.writeReference();
         const settings = await this.settings.get();
         this.logger.info(`meter-reader ${this.version} started, config folder ${this.config.configPath}, ${settings.meters.length} meter(s)`);
 

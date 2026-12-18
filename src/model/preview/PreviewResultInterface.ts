@@ -1,6 +1,7 @@
 import type ReadingStatusEnum from '@/enum/ReadingStatusEnum';
 import type AlignmentResultInterface from '@/model/image/AlignmentResultInterface';
 import type PreviewRegionInterface from '@/model/preview/PreviewRegionInterface';
+import type RegisterResultInterface from '@/model/reading/RegisterResultInterface';
 
 export default interface PreviewResultInterface {
     alignment: AlignmentResultInterface | null;
@@ -13,8 +14,7 @@ export default interface PreviewResultInterface {
     /** Time of the stored reading whose camera picture was used, null for a new snapshot */
     pictureTime: string | null;
     regions: PreviewRegionInterface[];
+    registers: RegisterResultInterface[];
     status: ReadingStatusEnum | null;
-    text: string | null;
-    value: number | null;
     width: number;
 }

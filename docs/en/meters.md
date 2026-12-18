@@ -12,9 +12,9 @@ On the start page choose **Add meter** and enter name, id, kind and snapshot URL
 
 Every meter has three pages:
 
-- **Overview**: current value, last reading, picture with the recognised positions, history of the last 7 days and all readings with their picture. Here you also read right away or set the value by hand.
+- **Overview**: current value of every register, last reading, picture with the recognised positions, a chart over the whole kept period and all readings with their picture. Here you also read right away or set the value by hand.
 - **Picture and regions**: orientation, boxes and references with live preview.
-- **Settings**: all other values, grouped in sections.
+- **Settings**: all other values, grouped in sections. Under **General** you also set how long the readings are kept: 30 days by default, 3 to 365 are possible. Older ones are deleted with their pictures.
 
 ## Camera
 
@@ -60,7 +60,27 @@ They apply to the whole picture before the regions are cut out and match what AI
 | Normalize regions  | on             | stretches the contrast of every region on its own, helps with uneven light |
 | Confidence threshold | `0.5`        | `dig-cont` only: below this the digit counts as unreadable (N)           |
 
-## Value
+## Registers
+
+Some meters have more than one row of digits, for example a heating meter with high and low tariff. Instead of two meters with the same camera, a meter gets as many **registers** as it needs. One picture, one reading, but every register has
+
+- its own regions, drawn under [Picture and regions](regions.md),
+- its own value with decimal shift and the other settings below,
+- its own [plausibility check](plausibility.md) and its own last value,
+- its own value sensor in the device of the meter in [Home Assistant](home-assistant.md).
+
+In the settings the registers are a list you open one by one. The head of each shows its last value, the entity id and the number of its regions. **Add register** saves the form and adds a new register; draw its regions on the picture afterwards. **Remove register** deletes it with its regions, and its sensor disappears from Home Assistant.
+
+| Setting   | Default           | Description                                                                    |
+|-----------|-------------------|--------------------------------------------------------------------------------|
+| Name      | empty             | e.g. `High tariff`; shown in the web UI and as name of the sensor              |
+| Entity id | `<id>_<register>` | object id of the value sensor, the first register of a meter is `<id>_value`   |
+
+A meter with one register looks as before: empty name, sensor `sensor.<id>_value`. Settings from versions before registers become the register `value` on the first start; entities, topics and history stay.
+
+### Value
+
+Every register has these settings on its own:
 
 | Setting                              | Default | Description                                                                  |
 |--------------------------------------|---------|------------------------------------------------------------------------------|
@@ -70,8 +90,8 @@ They apply to the whole picture before the regions are cut out and match what AI
 | Ignore leading unreadable positions  | off     | leading N are dropped instead of failing                                     |
 | Last digit turns continuously        | off     | for meters whose roll before the first pointer turns along instead of jumping |
 
-The sections plausibility and Home Assistant are explained in [Plausibility](plausibility.md) and [Home Assistant](home-assistant.md).
+The plausibility of a register and the section Home Assistant are explained in [Plausibility](plausibility.md) and [Home Assistant](home-assistant.md).
 
 ## Set the value by hand
 
-After a meter swap, or when the check keeps rejecting a real value, set the current reading in the overview. It is published right away and becomes the new base of the plausibility check.
+After a meter swap, or when the check keeps rejecting a real value, set the current reading in the overview, with several registers for the one you choose. It is published right away and becomes the new base of the plausibility check.

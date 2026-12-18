@@ -28,20 +28,27 @@ Nach dem Speichern verbindet sich meter-reader sofort. Ob die Verbindung steht, 
 
 ## Entitäten
 
-Je Zähler entsteht ein Gerät mit diesen Entitäten, `<id>` ist die ID des Zählers:
+Je Zähler entsteht ein Gerät. Jedes [Zählwerk](meters.md) bringt drei Entitäten mit, `<entity>` ist die Entity-ID des Zählwerks ohne die Endung `_value`:
 
 | Entität                     | Inhalt                                                       |
 |-----------------------------|--------------------------------------------------------------|
-| `sensor.<id>_value`         | übernommener Wert mit Einheit, Geräte- und State-Class       |
-| `sensor.<id>_raw`           | zuletzt gelesener Text, auch verworfene Werte (Diagnose)     |
-| `sensor.<id>_rate`          | Verbrauch pro Minute                                         |
-| `sensor.<id>_status`        | `ok`, `rejected`, `error` oder `manual` (Diagnose)           |
-| `sensor.<id>_error`         | Grund eines Fehlers oder einer Verwerfung (Diagnose)         |
+| `sensor.<entity>_value`     | übernommener Wert mit Einheit, Geräte- und State-Class       |
+| `sensor.<entity>_raw`       | zuletzt gelesener Text, auch verworfene Werte (Diagnose)     |
+| `sensor.<entity>_rate`      | Verbrauch pro Minute                                         |
+
+Dazu kommen einmal je Zähler, benannt nach dem ersten Zählwerk (`<id>` bei einem Zähler mit einem Zählwerk):
+
+| Entität                     | Inhalt                                                       |
+|-----------------------------|--------------------------------------------------------------|
+| `sensor.<id>_status`        | `ok`, `rejected`, `error` oder `manual`, bei mehreren Zählwerken der schlechteste (Diagnose) |
+| `sensor.<id>_error`         | Grund eines Fehlers oder einer Verwerfung, je Zählwerk (Diagnose) |
 | `sensor.<id>_last_reading`  | Zeitpunkt der letzten Ablesung (Diagnose)                    |
 | `button.<id>_read`          | sofort ablesen                                               |
 | `image.<id>`                | bearbeitetes Bild der letzten Ablesung, abschaltbar          |
 
-Die Seite Home Assistant listet die IDs aller Zähler auf. In den Einstellungen eines Zählers stellst du unter Home Assistant Einheit, Geräteklasse, State-Class, Icon, Genauigkeit und die Entity-ID des Wert-Sensors ein.
+Die Seite Home Assistant listet die IDs aller Zähler auf. In den Einstellungen eines Zählers stellst du unter Home Assistant Einheit, Geräteklasse, State-Class, Icon und Genauigkeit für alle Zählwerke ein, die Entity-ID des Wert-Sensors beim jeweiligen Zählwerk.
+
+Jedes Zählwerk ist ein eigener Sensor mit State-Class `total_increasing`. So kannst du Hoch- und Niedertarif getrennt ins Energie-Dashboard nehmen, eigene Utility Meter darauf setzen oder beide in einem Template-Sensor zusammenzählen. Bei mehreren Zählwerken heißen die Sensoren nach dem Namen des Zählwerks, etwa „Heizstrom Hochtarif“.
 
 > [!IMPORTANT]
 > Home Assistant nutzt die Entity-ID nur beim ersten Anlegen. Gibt es schon eine Entität mit derselben ID, etwa vom bisherigen AI-on-the-edge, hängt Home Assistant `_2` an. Entferne oder benenne die alte Entität vorher um, wenn die neue ihre ID übernehmen soll.
@@ -51,7 +58,7 @@ Die Seite Home Assistant listet die IDs aller Zähler auf. In den Einstellungen 
 Damit Statistik, Utility Meter und Energie-Dashboard weiterlaufen:
 
 1. In Home Assistant die alte Entität umbenennen, z. B. `sensor.wasserzahler_value` zu `sensor.wasserzahler_value_alt`.
-2. In meter-reader beim Zähler unter Home Assistant die Entity-ID `wasserzahler_value` eintragen und speichern.
+2. In meter-reader beim Zählwerk des Zählers die Entity-ID `wasserzahler_value` eintragen und speichern.
 3. Auf der Seite Home Assistant **Discovery erneut senden**. Die neue Entität bekommt die frei gewordene ID.
 4. Den Zählerstand in der Übersicht von Hand setzen, damit die Plausibilitätsprüfung eine Grundlage hat.
 
@@ -62,9 +69,10 @@ Utility Meter und Energie-Dashboard zeigen auf die Entity-ID und laufen danach m
 | Topic                                 | Inhalt                                                   |
 |---------------------------------------|----------------------------------------------------------|
 | `meter-reader/availability`           | `online` oder `offline` (Last Will)                      |
-| `meter-reader/<id>/value`             | übernommener Wert als Zahl                               |
-| `meter-reader/<id>/state`             | JSON mit Text, Status, Fehler, Rate und Zeit             |
+| `meter-reader/<id>/<zählwerk>/value`  | übernommener Wert des Zählwerks als Zahl                 |
+| `meter-reader/<id>/<zählwerk>/state`  | JSON mit Text, Status, Fehler, Rate, Wert und Zeit       |
+| `meter-reader/<id>/state`             | JSON mit Status, Fehler und Zeit der ganzen Ablesung     |
 | `meter-reader/<id>/image`             | JPEG der letzten Ablesung                                |
 | `meter-reader/<id>/read`              | `PRESS` startet eine Ablesung                            |
 
-Wird ein Zähler gelöscht, entfernt meter-reader auch seine Entitäten aus Home Assistant.
+`<zählwerk>` ist die ID des Zählwerks, beim ersten Zählwerk `value`. Wird ein Zähler oder ein Zählwerk gelöscht, entfernt meter-reader auch seine Entitäten aus Home Assistant.

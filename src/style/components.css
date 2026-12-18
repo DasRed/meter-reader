@@ -58,6 +58,11 @@
     box-shadow: var(--shadow);
 }
 
+/* a picture no higher than most of the screen: portrait pictures stay readable on wide screens, --ratio is width / height */
+.frame.is-picture {
+    width: min(100%, calc(70vh * var(--ratio, 1.33) + 2rem + 2px));
+}
+
 a.frame:hover,
 .frame.is-active {
     border-color: var(--accent-line);
@@ -93,6 +98,26 @@ a.frame:hover,
     flex-basis: 100%;
     color: var(--text-muted);
     font-size: 0.9rem;
+}
+
+/* several registers: one readout per register, smaller and one below the other */
+.readouts {
+    display: flex;
+    flex-direction: column;
+    gap: 1.4rem;
+}
+
+.readout-label {
+    flex-basis: 100%;
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.readouts.is-several .readout-value {
+    font-size: clamp(2rem, 1.2rem + 3vw, 3.8rem);
 }
 
 /* --- key figures: a band of values, each with an orange bar --- */

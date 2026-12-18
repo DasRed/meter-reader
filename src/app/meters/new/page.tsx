@@ -36,7 +36,7 @@ export default async function NewMeterPage({searchParams}: PagePropsInterface): 
                 </div>
             </div>
             <div className="settings-layout">
-                <MeterPreview formId="meter-new" meterId={null} regions={[]}/>
+                <MeterPreview formId="meter-new" meterId={null} regions={[]} registers={[]}/>
                 <div className="settings-form">
                     <Notice error={error} saved={saved}/>
                     <form id="meter-new" action={createMeter} className="form">

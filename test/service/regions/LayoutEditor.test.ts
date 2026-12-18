@@ -15,6 +15,7 @@ const EMPTY: MeterLayoutInterface = {
     normalizeRegions: true,
     references:       [],
     regions:          [],
+    registers:        [{id: 'value', label: 'Register 1'}],
     rotation:         0,
 };
 const AREA = {height: 100, width: 56, x: 480, y: 381};
@@ -53,5 +54,17 @@ describe('LayoutEditor', () => {
 
         expect(layout.regions.map((region) => region.id)).toEqual(['b', 'a']);
         expect(LayoutEditor.remove(layout, 'b').regions.map((region) => region.id)).toEqual(['a']);
+    });
+
+    it('numbers, moves and sorts the regions per register', () => {
+        const two  = {...EMPTY, registers: [{id: 'high', label: 'High'}, {id: 'low', label: 'Low'}]};
+        let layout = LayoutEditor.add(two, EditorBoxKindEnum.DIGIT, {...AREA, x: 200}, 'a', 'high');
+        layout     = LayoutEditor.add(layout, EditorBoxKindEnum.DIGIT, {...AREA, x: 100}, 'b', 'low');
+        layout     = LayoutEditor.add(layout, EditorBoxKindEnum.DIGIT, {...AREA, x: 100}, 'c', 'high');
+
+        expect(LayoutEditor.boxes(layout).map((box) => box.label)).toEqual(['1.1', '2.1', '1.2']);
+        expect(LayoutEditor.move(layout, 'c', -1).regions.map((region) => region.id)).toEqual(['c', 'b', 'a']);
+        expect(LayoutEditor.sortLeftToRight(layout).regions.map((region) => region.id)).toEqual(['c', 'a', 'b']);
+        expect(LayoutEditor.setRegister(layout, 'a', 'low').regions.map((region) => [region.id, region.register])).toEqual([['b', 'low'], ['c', 'high'], ['a', 'low']]);
     });
 });

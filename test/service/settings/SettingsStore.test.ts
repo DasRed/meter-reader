@@ -54,34 +54,97 @@ describe('SettingsStore', () => {
     });
 
     it('fills missing values of a short file from the defaults', async () => {
-        writeFileSync(path.join(directory, 'settings.yaml'), 'general:\n  historyDays: 7\nmeters:\n  - id: gas\n    name: Gas\n    kind: gas\n');
+        writeFileSync(path.join(directory, 'settings.yaml'), 'general:\n  imagesKept: 7\nmeters:\n  - id: gas\n    name: Gas\n    kind: gas\n');
         const settings = await store().get();
 
-        expect(settings.general).toEqual({historyDays: 7, imagesKept: 100, schedulerEnabled: false});
-        expect(settings.meters[0].homeAssistant).toMatchObject({deviceClass: 'gas', entityId: 'gas_value', icon: 'mdi:meter-gas', unit: 'm³'});
-        expect(settings.meters[0].plausibility.maxRate).toBe(0.1);
+        expect(settings.general).toEqual({imagesKept: 7, schedulerEnabled: false});
+        expect(settings.meters[0].historyDays).toBe(30);
+        expect(settings.meters[0].homeAssistant).toMatchObject({deviceClass: 'gas', icon: 'mdi:meter-gas', unit: 'm³'});
+        expect(settings.meters[0].registers).toHaveLength(1);
+        expect(settings.meters[0].registers[0]).toMatchObject({entityId: 'gas_value', id: 'value', name: ''});
+        expect(settings.meters[0].registers[0].plausibility.maxRate).toBe(0.1);
         expect(settings.meters[0].source.intervalSeconds).toBe(300);
     });
 
+    it('turns value, plausibility and entity id of a version 2 meter into its first register', async () => {
+        writeFileSync(path.join(directory, 'settings.yaml'), [
+            'version: 2',
+            'meterDefaults:',
+            '  homeAssistant:',
+            '    entityId: ""',
+            'meters:',
+            '  - id: wasserzaehler',
+            '    name: Wasser',
+            '    kind: water',
+            '    value: {decimalShift: -3}',
+            '    plausibility: {maxRate: 0.5}',
+            '    homeAssistant: {entityId: wasserzahler_value, precision: 3}',
+            '    recognition:',
+            '      regions:',
+            '        - {id: a, name: dig1, kind: digit, x: 1, y: 2, width: 3, height: 4, counterClockwise: false}',
+            '',
+        ].join('\n'));
+        const settings = store();
+        const meter    = (await settings.get()).meters[0];
+
+        expect(meter.registers).toEqual([expect.objectContaining({entityId: 'wasserzahler_value', id: 'value', name: ''})]);
+        expect(meter.registers[0].value.decimalShift).toBe(-3);
+        expect(meter.registers[0].plausibility.maxRate).toBe(0.5);
+        expect(meter.recognition.regions[0].register).toBe('value');
+        expect(meter).not.toHaveProperty('value');
+        expect(meter).not.toHaveProperty('plausibility');
+        expect(meter.homeAssistant).not.toHaveProperty('entityId');
+
+        await settings.update(() => undefined);
+        const source = readFileSync(settings.file, 'utf8');
+        expect(source).toContain('version: 3');
+        expect(source).toContain('entityId: wasserzahler_value');
+        expect(source).not.toMatch(/^    plausibility:/m);
+        expect(source).not.toMatch(/^    value:/m);
+    });
+
     it('converts settings.json of version 1 once', async () => {
-        writeFileSync(path.join(directory, 'settings.json'), JSON.stringify({general: {historyDays: 30, imagesKept: 5}, meters: [], version: 1}));
+        writeFileSync(path.join(directory, 'settings.json'), JSON.stringify({general: {imagesKept: 5}, meters: [], version: 1}));
         const settings = store();
 
-        expect((await settings.get()).general.historyDays).toBe(30);
+        expect((await settings.get()).general.imagesKept).toBe(5);
         expect(await settings.exists()).toBe(true);
         expect(existsSync(path.join(directory, 'settings.json'))).toBe(false);
         expect(existsSync(path.join(directory, 'settings.json.migrated'))).toBe(true);
-        expect(readFileSync(settings.file, 'utf8')).toContain('historyDays: 30');
+        expect(readFileSync(settings.file, 'utf8')).toContain('imagesKept: 5');
+    });
+
+    it('keeps the days of a meter between 3 and 365 and drops the days of all meters of version 3', async () => {
+        writeFileSync(path.join(directory, 'settings.yaml'), 'general:\n  historyDays: 90\nmeters:\n  - id: a\n    name: A\n    kind: gas\n    historyDays: 1\n  - id: b\n    name: B\n    kind: gas\n    historyDays: 1000\n  - id: c\n    name: C\n    kind: gas\n    historyDays: 14\n');
+        const settings = await store().get();
+
+        expect(settings.meters.map((meter) => meter.historyDays)).toEqual([3, 365, 14]);
+        expect('historyDays' in settings.general).toBe(false);
     });
 });
 
 describe('SettingsDefaults', () => {
     it('takes unit, icon and largest change of the kind, own values win', () => {
         const defaults = SettingsDefaults.settings();
-        const meter    = SettingsDefaults.meter(defaults, 'power-main', 'Power', MeterKindEnum.ELECTRICITY, {plausibility: {maxRate: 5}});
+        const meter    = SettingsDefaults.meter(defaults, 'power-main', 'Power', MeterKindEnum.ELECTRICITY, {registers: [{plausibility: {maxRate: 5}}, {id: 'low'}]});
 
-        expect(meter.homeAssistant).toMatchObject({deviceClass: 'energy', entityId: 'power_main_value', unit: 'kWh'});
-        expect(meter.plausibility.maxRate).toBe(5);
+        expect(meter.homeAssistant).toMatchObject({deviceClass: 'energy', unit: 'kWh'});
+        expect(meter.registers.map((register) => [register.id, register.entityId, register.plausibility.maxRate])).toEqual([
+            ['register-1', 'power_main_register_1', 5],
+            ['low', 'power_main_low', defaults.kinds.electricity.maxRate],
+        ]);
         expect(meter.recognition.digitModel).toBe('dig-class100');
+    });
+
+    it('gives a new register a free id and moves regions of unknown registers to the first one', () => {
+        const defaults = SettingsDefaults.settings();
+        const meter    = SettingsDefaults.meter(defaults, 'heating', 'Heating', MeterKindEnum.ELECTRICITY, {
+            recognition: {regions: [{counterClockwise: false, height: 4, id: 'a', kind: 'digit', name: 'dig1', register: 'gone', width: 3, x: 1, y: 2}]},
+            registers:   [{id: 'high'}, {id: 'high'}],
+        });
+
+        expect(meter.registers.map((register) => register.id)).toEqual(['high', 'register-2']);
+        expect(meter.recognition.regions[0].register).toBe('high');
+        expect(SettingsDefaults.register(defaults, meter).id).toBe('register-3');
     });
 });

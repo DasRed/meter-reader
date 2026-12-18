@@ -63,7 +63,7 @@ export default async function MQTTPage({searchParams}: PagePropsInterface): Prom
                                         <span key={message.topic} className="chip">{String(message.payload.default_entity_id)}</span>
                                     ))}
                                 </span>
-                                <span className="meta" style={{flexBasis: '100%'}}>{HomeAssistantDiscovery.valueTopic(settings.mqtt, meter)} · {HomeAssistantDiscovery.commandTopic(settings.mqtt, meter)}</span>
+                                <span className="meta" style={{flexBasis: '100%'}}>{[...meter.registers.map((register) => HomeAssistantDiscovery.valueTopic(settings.mqtt, meter, register)), HomeAssistantDiscovery.commandTopic(settings.mqtt, meter)].join(' · ')}</span>
                             </li>
                         ))}
                     </ul>
