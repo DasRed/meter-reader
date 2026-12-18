@@ -1,3 +1,9 @@
+## [1.1.3](https://github.com/dasred/meter-reader/compare/v1.1.2...v1.1.3) (2026-12-18)
+
+### Bug Fixes
+
+* crypto for none-https removed ([0325b88](https://github.com/dasred/meter-reader/commit/0325b8836adf290c4e3cbccdb2803edb1b1c5ebc))
+
 ## [1.1.2](https://github.com/dasred/meter-reader/compare/v1.1.1...v1.1.2) (2026-12-18)
 
 ### Bug Fixes
