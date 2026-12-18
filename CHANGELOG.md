@@ -1,3 +1,9 @@
+## [1.3.0](https://github.com/dasred/meter-reader/compare/v1.2.1...v1.3.0) (2026-12-18)
+
+### Features
+
+* analog carry check ([1983c7b](https://github.com/dasred/meter-reader/commit/1983c7b56c139d6e2aea792a54c91d4c8c7f308f))
+
 ## [1.2.1](https://github.com/dasred/meter-reader/compare/v1.2.0...v1.2.1) (2026-12-18)
 
 ### Bug Fixes
