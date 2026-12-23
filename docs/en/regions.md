@@ -6,16 +6,17 @@ slug: regions
 section: Usage
 ---
 
-On the page **Picture and regions** of a meter you set up the recognition on the real camera picture. Every change shows after a short moment what the models read. Nothing is stored until you press **Save**.
+On the page **Picture and regions** of a meter you set up the recognition on the real camera picture. The picture is loaded once. The browser turns, mirrors, aligns and adjusts it, so you see every change at once. A moment later the server shows what the models read, on exactly this picture. Nothing is stored until you press **Save**. Before that, the server checks that rotation, boxes and references fit the picture.
 
 ## Turn the picture
 
-1. Fetch a fresh photo from the camera with **New picture**.
-2. Under orientation choose the **rotation** until the digits stand roughly upright.
-3. Adjust with the **fine rotation** until the row of digits is level. The guide lines at the selected box help.
-4. Mirror if needed, for example for a camera behind a mirror.
+1. Fetch a fresh photo from the camera with **New picture**. If the camera does not answer, the editor takes the picture of the last stored reading and says so.
+2. Under orientation set the **rotation** from 0° to 360° until the row of digits stands upright and level. The slider moves in tenths of a degree, you can also type the value into the field next to it. **−0.1** and **+0.1** turn by a tenth of a degree, the arrow by 90°. The guide lines at the selected box help to get it level.
+3. Mirror if needed, for example for a camera behind a mirror.
 
-Boxes and references are always drawn on the turned picture. If you change the rotation later, set them again.
+The rotation always starts from the camera picture: 2.7° and then 0° again gives the unturned picture. Near 90° and 270° width and height of the picture swap.
+
+Boxes and references are drawn on the turned picture. After turning or mirroring the old references show something else, so meter-reader cuts them anew from the current picture on save. Check then that boxes and references still sit in the right place.
 
 ## Draw boxes
 
@@ -47,7 +48,8 @@ References are small, sharp marks next to the digits, for example a corner of th
 
 - Two references far apart give shift and rotation, one reference gives the shift only.
 - The search looks for the shape, not the brightness: a weaker flash or another exposure does not matter.
-- The cut-out of a reference is taken from the current picture on save. So save when the picture is good.
+- The cut-out of a new or moved reference is taken on save from the picture you see, aligned with the other references. The picture does not jump afterwards. So save when the picture is good.
+- A reference has to lie completely in the picture, otherwise the server refuses to save.
 - Search range and largest difference are set in the settings of the meter, section alignment.
 
 ## Contrast per region

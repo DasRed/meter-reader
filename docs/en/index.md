@@ -13,7 +13,7 @@ You set everything in the web UI, down to the last detail:
 
 - **Meters**: as many as you like, each with its own camera URL, interval, picture adjustments and Home Assistant entities.
 - **Registers**: a meter can have several rows of digits, for example high and low tariff of a heating meter; each is read from the same picture, checked on its own and sent as its own sensor.
-- **Picture and regions**: rotate, mirror, fine rotation and boxes for digits and pointers drawn right on the current camera picture, with a live preview of the recognition.
+- **Picture and regions**: rotate in tenths of a degree, mirror and boxes for digits and pointers drawn right on the current camera picture, with a live preview of the recognition.
 - **Image adjustments**: brightness, contrast, gamma, saturation, sharpness, grayscale, invert, auto contrast and contrast per region.
 - **Alignment**: reference marks that move and turn every picture before reading when the camera shifted a little.
 - **Models**: digits and pointers, version of your choice, hint on new versions, update per click or automatically.

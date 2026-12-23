@@ -34,7 +34,7 @@ Wie du die Kamera so einrichtest, dass sie diese URL liefert, steht unter [Kamer
 
 ## Bild
 
-Drehung (0°, 90°, 180°, 270°), Feindrehung von -45° bis 45°, Spiegeln und die JPEG-Qualität der gespeicherten Bilder. Drehung und Feindrehung stellst du am bequemsten im Editor unter [Bild und Bereiche](regions.md) ein.
+Drehung von 0° bis 360° in Zehntelgrad, Spiegeln und die JPEG-Qualität der gespeicherten Bilder. Die Drehung stellst du am bequemsten im Editor unter [Bild und Bereiche](regions.md) ein. Einstellungen älterer Versionen mit Drehung und Feindrehung werden beim Laden zu einem Winkel zusammengezählt, 180° und 13° werden 193°.
 
 ## Bildanpassungen
 

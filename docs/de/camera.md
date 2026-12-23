@@ -19,7 +19,7 @@ meter-reader braucht von der Kamera nur eines: eine URL, die bei jedem Aufruf ei
 
 - Abstand so wählen, dass das Zählwerk etwa ein Drittel bis die Hälfte der Bildbreite füllt. Bei 1600×1200 Pixeln sollte eine Ziffer mindestens 40 Pixel breit sein.
 - Das Objektiv der OV2640 lässt sich drehen. Für kurze Abstände drehst du es etwas heraus, bis die Ziffern scharf sind. Vorher den Kleber am Gewinde vorsichtig lösen.
-- Die Kamera möglichst gerade über dem Zählwerk ausrichten. Eine leichte Neigung korrigiert die Feindrehung in [Bild und Bereiche](regions.md), eine starke Schräge nicht.
+- Die Kamera möglichst gerade über dem Zählwerk ausrichten. Eine leichte Neigung korrigiert die Drehung in [Bild und Bereiche](regions.md), eine starke Schräge nicht.
 - Spiegelt der Blitz auf der Abdeckung, hilft diffuses Licht: Butterbrotpapier oder mattes Klebeband vor der LED, oder die Kamera ein paar Grad schräg stellen.
 
 ## Weg 1: ESPHome über Home Assistant

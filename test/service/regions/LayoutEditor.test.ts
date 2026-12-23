@@ -8,7 +8,6 @@ const EMPTY: MeterLayoutInterface = {
     adjustment:       {autoContrast: false, brightness: 0, contrast: 0, gamma: 1, grayscale: false, invert: false, saturation: 0, sharpness: 0},
     alignmentEnabled: false,
     capture:          [],
-    fineRotation:     0,
     meterId:          'water',
     mirrorHorizontal: false,
     mirrorVertical:   false,
@@ -17,6 +16,7 @@ const EMPTY: MeterLayoutInterface = {
     regions:          [],
     registers:        [{id: 'value', label: 'Register 1'}],
     rotation:         0,
+    searchRange:      20,
 };
 const AREA = {height: 100, width: 56, x: 480, y: 381};
 

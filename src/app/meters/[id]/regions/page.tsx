@@ -31,7 +31,6 @@ export default async function MeterRegionsPage({params, searchParams}: PageProps
         adjustment:       meter.image.adjustment,
         alignmentEnabled: meter.image.alignment.enabled,
         capture:          [],
-        fineRotation:     meter.image.fineRotation,
         meterId:          meter.id,
         mirrorHorizontal: meter.image.mirrorHorizontal,
         mirrorVertical:   meter.image.mirrorVertical,
@@ -40,6 +39,7 @@ export default async function MeterRegionsPage({params, searchParams}: PageProps
         regions:          meter.recognition.regions,
         registers:        meter.registers.map((register, index) => ({id: register.id, label: RegisterName.of(register, index, (number) => t('Register {number}', {number}))})),
         rotation:         meter.image.rotation,
+        searchRange:      meter.image.alignment.searchRange,
     };
 
     return (

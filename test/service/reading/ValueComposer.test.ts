@@ -18,6 +18,14 @@ function pointers(higher: number, lower: number): {integer: boolean; kind: Regio
     ];
 }
 
+// the Sensus meter with the last roll before four pointers
+function sensus(roll: number, pointer: number): {integer: boolean; kind: RegionKindEnum; value: number | null}[] {
+    return [
+        ...digits(0, 0.1, 1, 4.0, roll),
+        ...[pointer, 3.4, 1.5, 1.4].map((value) => ({integer: false, kind: RegionKindEnum.ANALOG, value})),
+    ];
+}
+
 describe('ValueComposer', () => {
     it('reads the water meter from the camera as 00793.106', () => {
         const result = ValueComposer.compose(digits(0, 0, 7.1, 9, 3, 1.1, 0.3, 6.3), OPTIONS);
@@ -65,6 +73,15 @@ describe('ValueComposer', () => {
         // after the lower pointer has passed zero the higher one moves on
         expect(ValueComposer.compose(pointers(3.1, 0.3), {...OPTIONS, analogCarryCheck: true, decimalShift: -2}).text).toBe('12.30');
         expect(ValueComposer.compose(pointers(2.9, 0.3), {...OPTIONS, analogCarryCheck: true, decimalShift: -2}).text).toBe('12.30');
+    });
+
+    it('keeps the last digit when a continuous roll does not match the pointer', () => {
+        const options = {...OPTIONS, continuousLastDigit: true, decimalShift: -4};
+
+        expect(ValueComposer.compose(sensus(0.1, 6.1), options).text).toBe('00140.6311');
+        expect(ValueComposer.compose(sensus(0.6, 6.1), options).text).toBe('00140.6311');
+        expect(ValueComposer.compose(sensus(0.95, 9.6), options).text).toBe('00140.9311');
+        expect(ValueComposer.compose(sensus(1.0, 0.2), options).text).toBe('00141.0311');
     });
 
     it('moves the decimal point', () => {

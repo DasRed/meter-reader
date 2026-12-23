@@ -98,4 +98,22 @@ describe('SettingsDefaults', () => {
         expect(meter.recognition.regions[0].register).toBe('high');
         expect(SettingsDefaults.register(defaults, meter).id).toBe('register-3');
     });
+
+    it('adds the fine rotation of older settings to one angle', () => {
+        const defaults = SettingsDefaults.settings();
+        const angle    = (image: Record<string, unknown>): {fine: boolean; rotation: number} => {
+            const meter = SettingsDefaults.meter(defaults, 'water', 'Water', MeterKindEnum.WATER, {image});
+
+            return {fine: 'fineRotation' in meter.image, rotation: meter.image.rotation};
+        };
+
+        expect(angle({fineRotation: 13, rotation: 180})).toEqual({fine: false, rotation: 193});
+        expect(angle({fineRotation: -2.7, rotation: 0})).toEqual({fine: false, rotation: 357.3});
+        expect(angle({rotation: 271.25})).toEqual({fine: false, rotation: 271.3});
+        expect(angle({rotation: 360})).toEqual({fine: false, rotation: 0});
+
+        const normalized = (SettingsStore as unknown as {normalize: (raw: unknown) => {meterDefaults: {image: Record<string, unknown>}}}).normalize({meterDefaults: {image: {fineRotation: 1.5, rotation: 90}}});
+        expect(normalized.meterDefaults.image).toMatchObject({rotation: 91.5});
+        expect('fineRotation' in normalized.meterDefaults.image).toBe(false);
+    });
 });

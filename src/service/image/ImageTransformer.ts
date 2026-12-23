@@ -128,19 +128,31 @@ export default class ImageTransformer {
     }
 
     /**
-     * Rotates clockwise by any angle in degrees. Multiples of 90 degrees are exact and swap width and height for 90
-     * and 270; other angles turn around the center and keep the size.
+     * Quarter turns of the nearest multiple of 90 degrees (a tie goes to the lower one): they decide whether width and
+     * height swap. 103° swaps like 90°, 193° keeps the size like 180°. The browser editor uses the same rule.
+     */
+    static quarters(degrees: number): number {
+        const normalized = ((degrees % 360) + 360) % 360;
+
+        return (Math.ceil(normalized / 90 - 0.5) + 4) % 4;
+    }
+
+    /**
+     * Rotates clockwise by any angle in degrees around the center: first exactly by the nearest quarter turns, which
+     * swap width and height for 90 and 270, then by the rest. 193° is 180° plus 13°, the size stays.
      */
     static rotate(image: RGBImage, degrees: number): RGBImage {
         const normalized = ((degrees % 360) + 360) % 360;
-        if (normalized === 0) {
-            return image;
-        }
-        if (normalized % 90 === 0) {
-            return ImageTransformer.rotateRight(image, normalized / 90);
-        }
+        const quarters   = ImageTransformer.quarters(normalized);
+        const turned     = quarters === 0 ? image : ImageTransformer.rotateRight(image, quarters);
+        const rest       = normalized - quarters * 90 - (quarters === 0 && normalized > 180 ? 360 : 0);
 
-        const radians = normalized * Math.PI / 180;
+        return Math.abs(rest) < 1e-9 ? turned : ImageTransformer.rotateAroundCenter(turned, rest);
+    }
+
+    /** Turns around the center by up to 45 degrees in either direction and keeps the size. */
+    protected static rotateAroundCenter(image: RGBImage, degrees: number): RGBImage {
+        const radians = degrees * Math.PI / 180;
         const cos     = Math.cos(radians);
         const sin     = Math.sin(radians);
         const centerX = (image.width - 1) / 2;

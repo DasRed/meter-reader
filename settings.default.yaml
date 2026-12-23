@@ -123,10 +123,8 @@ meterDefaults:
     retries: 2
     retryDelaySeconds: 10
   image:
-    # 0, 90, 180 or 270 degrees clockwise.
+    # 0 to 360 degrees clockwise with one decimal, for example 193.5. Near 90 and 270 width and height swap.
     rotation: 0
-    # -45 to 45 degrees on top of the rotation, clockwise.
-    fineRotation: 0
     mirrorHorizontal: false
     mirrorVertical: false
     # Quality of the stored pictures, 1 to 100.

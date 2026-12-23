@@ -13,7 +13,7 @@ Du stellst alles in der Weboberfläche ein, jedes Detail:
 
 - **Zähler**: beliebig viele, jeder mit eigener Kamera-URL, Intervall, Bildanpassungen und Home-Assistant-Entitäten.
 - **Zählwerke**: ein Zähler kann mehrere Zahlenreihen haben, etwa Hoch- und Niedertarif beim Heizstrom; jede wird aus einem Bild für sich gelesen, geprüft und als eigener Sensor gemeldet.
-- **Bild und Bereiche**: Drehen, Spiegeln, Feindrehung und Rahmen für Ziffern und Zeiger direkt auf dem aktuellen Kamerabild zeichnen, mit Live-Vorschau der Erkennung.
+- **Bild und Bereiche**: Drehen in Zehntelgrad, Spiegeln und Rahmen für Ziffern und Zeiger direkt auf dem aktuellen Kamerabild zeichnen, mit Live-Vorschau der Erkennung.
 - **Bildanpassungen**: Helligkeit, Kontrast, Gamma, Sättigung, Schärfe, Graustufen, Invertieren, Auto-Kontrast und Kontrast je Bereich.
 - **Ausrichtung**: Referenzmarken, mit denen jedes Bild vor dem Lesen verschoben und gedreht wird, wenn die Kamera etwas verrutscht.
 - **Modelle**: Ziffern und Zeiger, Version wählbar, Hinweis auf neue Versionen, Update per Klick oder automatisch.

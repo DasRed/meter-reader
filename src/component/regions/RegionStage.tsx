@@ -3,20 +3,19 @@
 import EditorBoxKindEnum from '@/enum/EditorBoxKindEnum';
 import type RectangleInterface from '@/model/image/RectangleInterface';
 import type EditorBoxInterface from '@/model/preview/EditorBoxInterface';
-import {useRef, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 
 interface RegionStagePropsInterface {
     boxes: EditorBoxInterface[];
     /** Kind of box a drag on the free picture creates, null = drags do nothing there */
     drawing: EditorBoxKindEnum | null;
-    height: number;
-    image: string;
     imageAlt: string;
     onChange: (id: string, area: RectangleInterface) => void;
     onCreate: (kind: EditorBoxKindEnum, area: RectangleInterface) => void;
     onSelect: (id: string | null) => void;
+    /** The picture with all settings, drawn in the browser; its size is the frame of the boxes */
+    picture: ImageData;
     selected: string | null;
-    width: number;
 }
 
 interface DragInterface {
@@ -43,8 +42,10 @@ function normalized(area: RectangleInterface): RectangleInterface {
 }
 
 // the picture with draggable and resizable boxes; coordinates are pixels of the picture
-export default function RegionStage({boxes, drawing, height, image, imageAlt, onChange, onCreate, onSelect, selected, width}: RegionStagePropsInterface): React.JSX.Element {
+export default function RegionStage({boxes, drawing, imageAlt, onChange, onCreate, onSelect, picture, selected}: RegionStagePropsInterface): React.JSX.Element {
     const svg               = useRef<SVGSVGElement>(null);
+    const canvas            = useRef<HTMLCanvasElement>(null);
+    const {height, width}   = picture;
     const [drag, setDrag]   = useState<DragInterface | null>(null);
     const [draft, setDraft] = useState<RectangleInterface | null>(null);
     const handle            = Math.max(8, Math.round(width / 90));
@@ -109,11 +110,15 @@ export default function RegionStage({boxes, drawing, height, image, imageAlt, on
         start(event, null, 'create', {height: 0, width: 0, x, y});
     };
 
+    useEffect(() => {
+        canvas.current?.getContext('2d')?.putImageData(picture, 0, 0);
+    }, [picture]);
+
     const current = boxes.find((box) => box.id === selected);
 
     return (
         <div className="editor-stage" style={{cursor: drawing === null ? 'default' : 'crosshair'}}>
-            <img src={image} alt={imageAlt} width={width} height={height}/>
+            <canvas ref={canvas} role="img" aria-label={imageAlt} width={width} height={height}/>
             <svg ref={svg} viewBox={`0 0 ${width} ${height}`} onPointerDown={background} onPointerMove={move} onPointerUp={end} onPointerCancel={end}>
                 {current === undefined ? null : (
                     <>

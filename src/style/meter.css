@@ -232,7 +232,7 @@
     user-select: none;
 }
 
-.editor-stage img {
+.editor-stage canvas {
     display: block;
     width: 100%;
     height: auto;

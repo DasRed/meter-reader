@@ -59,13 +59,7 @@ export default class MeterFormSections {
             {
                 description: 'Turns the picture so that the digits stand upright; regions and references are drawn on the turned picture',
                 fields:      [
-                    {
-                        label:   'Rotation',
-                        name:    'image.rotation',
-                        options: [{label: '0°', value: '0'}, {label: '90°', value: '90'}, {label: '180°', value: '180'}, {label: '270°', value: '270'}],
-                        type:    SELECT,
-                    },
-                    {hint: 'Degrees clockwise on top of the rotation', label: 'Fine rotation', max: 45, min: -45, name: 'image.fineRotation', step: 0.1, type: RANGE},
+                    {hint: 'Degrees clockwise, 0 to 360', label: 'Rotation', max: 359.9, min: 0, name: 'image.rotation', step: 0.1, type: RANGE},
                     {label: 'Mirror horizontally', name: 'image.mirrorHorizontal', type: CHECK},
                     {label: 'Mirror vertically', name: 'image.mirrorVertical', type: CHECK},
                     {hint: 'For the stored pictures and the picture sent to Home Assistant', label: 'JPEG quality', max: 100, min: 30, name: 'image.jpegQuality', step: 1, type: RANGE},

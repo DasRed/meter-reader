@@ -34,7 +34,7 @@ How to set up the camera so that it serves this URL is described in [Set up the 
 
 ## Picture
 
-Rotation (0°, 90°, 180°, 270°), fine rotation from -45° to 45°, mirroring and the JPEG quality of the stored pictures. Rotation and fine rotation are easiest to set in the editor under [Picture and regions](regions.md).
+Rotation from 0° to 360° in tenths of a degree, mirroring and the JPEG quality of the stored pictures. The rotation is easiest to set in the editor under [Picture and regions](regions.md). Settings of older versions with rotation and fine rotation are added up to one angle on load, 180° and 13° become 193°.
 
 ## Image adjustments
 

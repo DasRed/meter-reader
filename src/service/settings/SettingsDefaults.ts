@@ -76,11 +76,26 @@ export default class SettingsDefaults {
             meter.registers.push(SettingsDefaults.register(settings, meter, entry));
         }
 
+        meter.image.rotation = SettingsDefaults.rotation(meter.image);
+
         // a region without a known register belongs to the first one
         const known               = new Set(meter.registers.map((register) => register.id));
         meter.recognition.regions = meter.recognition.regions.map((region) => (known.has(region.register) ? region : {...region, register: meter.registers[0].id}));
 
         return meter;
+    }
+
+    /**
+     * The angle 0 to 360 with one decimal. Settings of version 1.3 and older turn by a quarter plus a fine rotation;
+     * both add up to the same angle, the picture stays the same (180 plus 13 is 193).
+     */
+    static rotation(image: MeterInterface['image']): number {
+        const legacy = image as MeterInterface['image'] & {fineRotation?: unknown};
+        const fine   = typeof legacy.fineRotation === 'number' && Number.isFinite(legacy.fineRotation) ? legacy.fineRotation : 0;
+        delete legacy.fineRotation;
+        const angle  = Number(image.rotation) + fine;
+
+        return Number.isFinite(angle) ? Math.round((((angle % 360) + 360) % 360) * 10) / 10 % 360 : 0;
     }
 
     /** A register with all values; a missing or taken id becomes register-N, an empty entity id <meter>_<register>. */

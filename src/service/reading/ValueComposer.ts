@@ -4,6 +4,7 @@ import type MeterValueInterface from '@/model/meter/MeterValueInterface';
 
 // tolerances of the position logic, same meaning as in AI-on-the-edge
 const ANALOG_TOLERANCE       = 0.3;
+const CONTINUOUS_TOLERANCE   = 0.3;
 const DIGIT_BAND             = 3;
 const DIGIT_UNCERTAINTY      = 0.2;
 const LOWER_TRANSITION_AREA  = 0.7;
@@ -158,7 +159,12 @@ export default class ValueComposer {
                 position += 10;
             }
 
-            return (Math.round(value - position / 10) + 10) % 10;
+            // the roll should stand at its digit plus a tenth of the pointer; if it is far off (0.1 with the pointer at
+            // 6.1 instead of 0.6), the roll does not turn with the pointer here and the usual rule decides
+            const offset = value - position / 10;
+            if (Math.abs(offset - Math.round(offset)) <= CONTINUOUS_TOLERANCE) {
+                return (Math.round(offset) + 10) % 10;
+            }
         }
 
         const fraction = Math.floor(value * 10) % 10;

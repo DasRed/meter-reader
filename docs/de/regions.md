@@ -6,16 +6,17 @@ slug: bereiche
 section: Verwendung
 ---
 
-Auf der Seite **Bild und Bereiche** eines Zählers richtest du die Erkennung am echten Kamerabild ein. Jede Änderung zeigt nach einem kurzen Moment, was die Modelle lesen. Gespeichert wird erst mit **Speichern**.
+Auf der Seite **Bild und Bereiche** eines Zählers richtest du die Erkennung am echten Kamerabild ein. Das Bild wird einmal geladen. Drehen, Spiegeln, Ausrichten und die Bildanpassungen rechnet der Browser, du siehst jede Änderung sofort. Was die Modelle lesen, zeigt der Server einen kurzen Moment später, und zwar auf genau diesem Bild. Gespeichert wird erst mit **Speichern**. Vorher prüft der Server, ob Drehung, Rahmen und Referenzen zum Bild passen.
 
 ## Bild drehen
 
-1. Mit **Neues Bild** ein frisches Foto von der Kamera holen.
-2. Unter Ausrichtung die **Drehung** wählen, bis die Ziffern ungefähr aufrecht stehen.
-3. Mit der **Feindrehung** nachjustieren, bis die Ziffernreihe waagerecht liegt. Die Hilfslinien am ausgewählten Rahmen helfen dabei.
-4. Bei Bedarf spiegeln, etwa bei einer Kamera hinter einem Spiegel.
+1. Mit **Neues Bild** ein frisches Foto von der Kamera holen. Antwortet die Kamera nicht, nimmt der Editor das Bild der letzten gespeicherten Ablesung und sagt das.
+2. Unter Ausrichtung die **Drehung** von 0° bis 360° einstellen, bis die Ziffernreihe aufrecht und waagerecht liegt. Der Regler geht in Zehntelgrad, ins Feld daneben kannst du den Wert auch tippen. **−0.1** und **+0.1** drehen um ein Zehntelgrad, der Pfeil um 90°. Die Hilfslinien am ausgewählten Rahmen helfen beim Waagerechten.
+3. Bei Bedarf spiegeln, etwa bei einer Kamera hinter einem Spiegel.
 
-Rahmen und Referenzen werden immer auf dem gedrehten Bild gezeichnet. Änderst du die Drehung später, musst du sie neu setzen.
+Die Drehung gilt immer vom Kamerabild aus: 2,7° und danach wieder 0° ergibt das ungedrehte Bild. In der Nähe von 90° und 270° tauschen Breite und Höhe des Bildes.
+
+Rahmen und Referenzen werden auf dem gedrehten Bild gezeichnet. Nach dem Drehen oder Spiegeln zeigen die alten Referenzen etwas anderes, deshalb schneidet meter-reader sie beim Speichern neu aus dem aktuellen Bild aus. Prüf dann, ob Rahmen und Referenzen noch an der richtigen Stelle sitzen.
 
 ## Rahmen zeichnen
 
@@ -47,7 +48,8 @@ Referenzen sind kleine, scharfe Merkmale neben den Ziffern, etwa eine Ecke des Z
 
 - Zwei Referenzen weit auseinander ergeben Verschiebung und Drehung, eine Referenz nur die Verschiebung.
 - Gesucht wird nach der Form, nicht nach der Helligkeit: Ein schwächerer Blitz oder eine andere Belichtung stören nicht.
-- Der Ausschnitt einer Referenz wird beim Speichern aus dem aktuellen Bild geschnitten. Speichere also, wenn das Bild gut ist.
+- Der Ausschnitt einer neuen oder verschobenen Referenz wird beim Speichern aus dem Bild geschnitten, das du gerade siehst, ausgerichtet an den übrigen Referenzen. Das Bild springt danach nicht. Speichere also, wenn das Bild gut ist.
+- Eine Referenz muss ganz im Bild liegen, sonst lehnt der Server das Speichern ab.
 - Suchbereich und größte Abweichung stellst du in den Einstellungen des Zählers im Abschnitt Ausrichtung ein.
 
 ## Kontrast je Bereich

@@ -69,6 +69,9 @@ export default class SettingsStore extends EventEmitter<{change: [SettingsInterf
         settings.version = SettingsDefaults.VERSION;
         settings.meters  = (Array.isArray(settings.meters) ? settings.meters : []).map((meter) => SettingsDefaults.meter(settings, meter.id, meter.name, meter.kind, meter));
 
+        // the template of new meters turns the same way: one angle instead of a quarter and a fine rotation
+        settings.meterDefaults.image.rotation = SettingsDefaults.rotation(settings.meterDefaults.image);
+
         return settings;
     }
 

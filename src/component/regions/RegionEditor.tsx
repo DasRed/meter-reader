@@ -1,18 +1,23 @@
 'use client';
 
+import loadEditorPicture from '@/action/loadEditorPicture';
 import previewLayout from '@/action/previewLayout';
 import saveLayout from '@/action/saveLayout';
+import RegionOrientation from '@/component/regions/RegionOrientation';
 import RegionPanel from '@/component/regions/RegionPanel';
 import RegionStage from '@/component/regions/RegionStage';
+import useLayoutPicture from '@/component/regions/useLayoutPicture';
 import EditorBoxKindEnum from '@/enum/EditorBoxKindEnum';
 import type ImageAdjustmentInterface from '@/model/image/ImageAdjustmentInterface';
 import type MeterLayoutInterface from '@/model/preview/MeterLayoutInterface';
 import type PreviewResultInterface from '@/model/preview/PreviewResultInterface';
+import type RGBImage from '@/service/image/RGBImage';
+import BrowserPicture from '@/service/regions/BrowserPicture';
 import LayoutEditor from '@/service/regions/LayoutEditor';
-import {IconCamera, IconDeviceFloppy, IconLoader2, IconRotateClockwise} from '@tabler/icons-react';
+import {IconCamera, IconDeviceFloppy, IconLoader2} from '@tabler/icons-react';
 import {nanoid} from 'nanoid';
 import {useFormatter, useTranslations} from 'next-intl';
-import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {useCallback, useDeferredValue, useEffect, useMemo, useRef, useState} from 'react';
 
 interface RegionEditorPropsInterface {
     initial: MeterLayoutInterface;
@@ -32,22 +37,32 @@ function newId(): string {
     return nanoid(8);
 }
 
-// picture of the camera with the draft settings; regions and references are drawn on it, the recognition runs on every change
+// picture of the camera with the draft settings: turning, aligning and adjusting happen in the browser, the server only
+// reads the regions and stores the layout, both on the very picture shown here
 export default function RegionEditor({initial}: RegionEditorPropsInterface): React.JSX.Element {
-    const t                         = useTranslations('regions');
-    const readingText               = useTranslations('reading');
-    const format                    = useFormatter();
-    const [layout, setLayout]       = useState(initial);
-    const [register, setRegister]   = useState(initial.registers[0]?.id ?? '');
-    const [selected, setSelected]   = useState<string | null>(null);
-    const [drawing, setDrawing]     = useState<EditorBoxKindEnum | null>(null);
-    const [preview, setPreview]     = useState<PreviewResultInterface | null>(null);
-    const [busy, setBusy]           = useState(false);
-    const [message, setMessage]     = useState<{error: boolean; text: string} | null>(null);
-    const [dirty, setDirty]         = useState(false);
-    const request                   = useRef(0);
-    const boxes                     = useMemo(() => LayoutEditor.boxes(layout), [layout]);
-    const several                   = layout.registers.length > 1;
+    const t                           = useTranslations('regions');
+    const readingText                 = useTranslations('reading');
+    const format                      = useFormatter();
+    const [layout, setLayout]         = useState(initial);
+    const [register, setRegister]     = useState(initial.registers[0]?.id ?? '');
+    const [selected, setSelected]     = useState<string | null>(null);
+    const [drawing, setDrawing]       = useState<EditorBoxKindEnum | null>(null);
+    const [source, setSource]         = useState<{image: string; time: string | null} | null>(null);
+    const [bitmap, setBitmap]         = useState<ImageBitmap | null>(null);
+    const [templates, setTemplates]   = useState<Map<string, RGBImage>>(new Map());
+    const [stored, setStored]         = useState({ids: initial.references.map((reference) => reference.id), version: 0});
+    const [preview, setPreview]       = useState<PreviewResultInterface | null>(null);
+    const [loading, setLoading]       = useState(true);
+    const [reading, setReading]       = useState(false);
+    const [saving, setSaving]         = useState(false);
+    const [message, setMessage]       = useState<{error: boolean; text: string} | null>(null);
+    const [dirty, setDirty]           = useState(false);
+    const request                     = useRef(0);
+    const shown                       = useDeferredValue(layout);
+    const result                      = useLayoutPicture(bitmap, shown, templates);
+    const boxes                       = useMemo(() => LayoutEditor.boxes(layout), [layout]);
+    const several                     = layout.registers.length > 1;
+    const text                        = (value: string): string => (t.has(value) ? t(value) : value);
 
     // choosing a region also chooses its register for the next one drawn
     const select = (id: string | null): void => {
@@ -58,30 +73,86 @@ export default function RegionEditor({initial}: RegionEditorPropsInterface): Rea
         }
     };
 
-    const run = useCallback(async (current: MeterLayoutInterface, refresh: boolean): Promise<void> => {
-        const number = ++request.current;
-        setBusy(true);
+    const fetchPicture = useCallback(async (refresh: boolean): Promise<void> => {
         try {
-            const result = await previewLayout(current, refresh);
-            if (number === request.current) {
-                setPreview(result);
+            const picture = await loadEditorPicture(initial.meterId, refresh);
+            if (picture.error === null) {
+                setBitmap(await BrowserPicture.decode(picture.image));
+                setSource({image: picture.image, time: picture.time});
+            }
+            else {
+                setMessage({error: true, text: picture.error});
             }
         }
         catch (error) {
             setMessage({error: true, text: error instanceof Error ? error.message : String(error)});
         }
-        finally {
-            if (number === request.current) {
-                setBusy(false);
-            }
-        }
-    }, []);
+        setLoading(false);
+    }, [initial.meterId]);
+
+    const load = (refresh: boolean): void => {
+        setLoading(true);
+        void fetchPicture(refresh);
+    };
 
     useEffect(() => {
-        const timer = setTimeout(() => void run(layout, false), 700);
+        const timer = setTimeout(() => void fetchPicture(false), 0);
 
         return () => clearTimeout(timer);
-    }, [layout, run]);
+    }, [fetchPicture]);
+
+    // the stored pixels of the references, read again after every save
+    useEffect(() => {
+        let active = true;
+        void (async (): Promise<void> => {
+            const loaded = new Map<string, RGBImage>();
+            for (const id of stored.ids) {
+                try {
+                    loaded.set(id, BrowserPicture.fromBitmap(await BrowserPicture.decode(`/api/meters/${initial.meterId}/references/${id}?v=${stored.version}`)));
+                }
+                catch {
+                    // a reference without pixels is cut on the next save
+                }
+            }
+            if (active) {
+                setTemplates(loaded);
+            }
+        })();
+
+        return () => {
+            active = false;
+        };
+    }, [initial.meterId, stored]);
+
+    // the recognition runs on the server, a moment after the last change
+    useEffect(() => {
+        if (source === null) {
+            return undefined;
+        }
+
+        const timer = setTimeout(() => {
+            const number = ++request.current;
+            setReading(true);
+            void (async (): Promise<void> => {
+                try {
+                    const answer = await previewLayout(layout, source.image);
+                    if (number === request.current) {
+                        setPreview(answer);
+                    }
+                }
+                catch (error) {
+                    setMessage({error: true, text: error instanceof Error ? error.message : String(error)});
+                }
+                finally {
+                    if (number === request.current) {
+                        setReading(false);
+                    }
+                }
+            })();
+        }, 500);
+
+        return () => clearTimeout(timer);
+    }, [layout, source]);
 
     const change = (next: MeterLayoutInterface): void => {
         setLayout(next);
@@ -89,15 +160,25 @@ export default function RegionEditor({initial}: RegionEditorPropsInterface): Rea
         setMessage(null);
     };
 
+    // after turning or mirroring the stored references show something else: they are cut anew on save
+    const orient = (next: MeterLayoutInterface): void => {
+        const turned = next.rotation !== layout.rotation || next.mirrorHorizontal !== layout.mirrorHorizontal || next.mirrorVertical !== layout.mirrorVertical;
+        change(turned ? {...next, capture: [...new Set([...next.capture, ...next.references.map((reference) => reference.id)])]} : next);
+    };
+
     const save = async (): Promise<void> => {
-        setBusy(true);
-        const error = await saveLayout(layout);
-        setBusy(false);
+        if (source === null) {
+            return;
+        }
+        setSaving(true);
+        const error = await saveLayout(layout, source.image);
+        setSaving(false);
         if (error === null) {
             setLayout({...layout, capture: []});
+            setStored({ids: layout.references.map((reference) => reference.id), version: stored.version + 1});
             setDirty(false);
         }
-        setMessage(error === null ? {error: false, text: t('Saved')} : {error: true, text: error});
+        setMessage(error === null ? {error: false, text: t('Saved')} : {error: true, text: text(error)});
     };
 
     const adjust = (key: keyof ImageAdjustmentInterface, value: boolean | number): void => change({...layout, adjustment: {...layout.adjustment, [key]: value}});
@@ -105,6 +186,8 @@ export default function RegionEditor({initial}: RegionEditorPropsInterface): Rea
     const drawButton = (kind: EditorBoxKindEnum, label: string): React.JSX.Element => (
         <button type="button" className={drawing === kind ? 'button is-small is-primary' : 'button is-small'} aria-pressed={drawing === kind} onClick={() => setDrawing(drawing === kind ? null : kind)}>{label}</button>
     );
+
+    const alignment = result?.alignment ?? null;
 
     return (
         <div className="editor">
@@ -115,16 +198,14 @@ export default function RegionEditor({initial}: RegionEditorPropsInterface): Rea
                     {drawButton(EditorBoxKindEnum.REFERENCE, t('Draw reference'))}
                     <span className="small muted">{drawing === null ? t('Drag boxes to move them, the corner to resize') : t('Drag on the picture to draw')}</span>
                 </div>
-                {preview === null || preview.image === '' ? (
+                {result === null ? (
                     <div className="frame editor-empty">
-                        {busy ? <IconLoader2 className="spin" size={28} aria-label={t('Loading')}/> : <p className="muted">{preview?.errorValues.message ?? t('No picture')}</p>}
+                        {loading ? <IconLoader2 className="spin" size={28} aria-label={t('Loading')}/> : <p className="muted">{t('No picture')}</p>}
                     </div>
                 ) : (
                     <RegionStage
                         boxes={boxes}
                         drawing={drawing}
-                        height={preview.height}
-                        image={preview.image}
                         imageAlt={t('Camera picture with the draft settings')}
                         onChange={(id, area) => change(LayoutEditor.update(layout, id, area))}
                         onCreate={(kind, area) => {
@@ -134,8 +215,8 @@ export default function RegionEditor({initial}: RegionEditorPropsInterface): Rea
                             setDrawing(null);
                         }}
                         onSelect={select}
+                        picture={result.picture}
                         selected={selected}
-                        width={preview.width}
                     />
                 )}
                 <div className="cluster">
@@ -149,49 +230,27 @@ export default function RegionEditor({initial}: RegionEditorPropsInterface): Rea
                         </span>
                     ))}
                     {preview?.error === null || preview?.error === undefined ? null : <span className="small" style={{color: 'var(--danger)'}}>{readingText.has(preview.error) ? readingText(preview.error, preview.errorValues) : preview.error}</span>}
-                    {preview === null ? null : <span className="small muted">{Math.round(preview.durationMs)} ms</span>}
-                    {preview === null || preview.pictureTime === null ? null : <span className="small" style={{color: 'var(--warning)'}}>{t('The camera does not answer; this is the picture of {time}', {time: format.dateTime(new Date(preview.pictureTime), {dateStyle: 'short', timeStyle: 'medium'})})}</span>}
-                    {preview?.alignment === null || preview === null ? null : <span className="small muted">{t('Shift {x} / {y} px, {angle}°', {angle: preview.alignment.angle.toFixed(2), x: preview.alignment.shiftX.toFixed(1), y: preview.alignment.shiftY.toFixed(1)})}</span>}
+                    {reading ? <IconLoader2 className="spin" size={16} aria-label={t('Loading')}/> : null}
+                    {preview === null || reading ? null : <span className="small muted">{Math.round(preview.durationMs)} ms</span>}
+                    {source === null || source.time === null ? null : <span className="small" style={{color: 'var(--warning)'}}>{t('The camera does not answer; this is the picture of {time}', {time: format.dateTime(new Date(source.time), {dateStyle: 'short', timeStyle: 'medium'})})}</span>}
+                    {alignment === null ? null : <span className="small muted">{t('Shift {x} / {y} px, {angle}°', {angle: alignment.angle.toFixed(2), x: alignment.shiftX.toFixed(1), y: alignment.shiftY.toFixed(1)})}</span>}
                 </div>
             </section>
             <aside className="inspector">
                 <section className="inspector-group">
                     <div className="cluster">
-                        <button type="button" className="button is-primary" onClick={() => void save()} disabled={busy}>
+                        <button type="button" className="button is-primary" onClick={() => void save()} disabled={saving || source === null}>
                             <IconDeviceFloppy size={18}/>{t('Save')}
                         </button>
-                        <button type="button" className="button" onClick={() => void run(layout, true)} disabled={busy}>
+                        <button type="button" className="button" onClick={() => load(true)} disabled={loading}>
                             <IconCamera size={18}/>{t('New picture')}
                         </button>
-                        {busy ? <IconLoader2 className="spin" size={20} aria-label={t('Loading')}/> : null}
+                        {loading || saving ? <IconLoader2 className="spin" size={20} aria-label={t('Loading')}/> : null}
                     </div>
                     {dirty ? <span className="small muted">{t('Unsaved changes')}</span> : null}
                     {message === null ? null : <div className={message.error ? 'notice is-error' : 'notice is-success'} role="status">{message.text}</div>}
                 </section>
-                <section className="inspector-group">
-                    <span className="eyebrow">{t('Orientation')}</span>
-                    <div className="cluster">
-                        <label className="field" style={{flex: 1}}>
-                            <span className="field-hint">{t('Rotation')}</span>
-                            <select className="select" value={layout.rotation} onChange={(event) => change({...layout, rotation: Number(event.target.value)})}>
-                                {[0, 90, 180, 270].map((degrees) => <option key={degrees} value={degrees}>{degrees}°</option>)}
-                            </select>
-                        </label>
-                        <label className="field" style={{flex: 1}}>
-                            <span className="field-hint">{t('Fine rotation')}</span>
-                            <input className="input" type="number" step={0.1} min={-45} max={45} value={layout.fineRotation} onChange={(event) => change({...layout, fineRotation: Number(event.target.value)})}/>
-                        </label>
-                        <button type="button" className="button is-small" onClick={() => change({...layout, rotation: (layout.rotation + 90) % 360})} title={t('Turn by 90°')} aria-label={t('Turn by 90°')}><IconRotateClockwise size={16}/></button>
-                    </div>
-                    <span className="range-field">
-                        <input type="range" min={-45} max={45} step={0.1} value={layout.fineRotation} aria-label={t('Fine rotation')} onChange={(event) => change({...layout, fineRotation: Number(event.target.value)})}/>
-                        <output>{layout.fineRotation.toFixed(1)}°</output>
-                    </span>
-                    <div className="cluster">
-                        <label className="check"><input type="checkbox" checked={layout.mirrorHorizontal} onChange={(event) => change({...layout, mirrorHorizontal: event.target.checked})}/><span className="small">{t('Mirror horizontally')}</span></label>
-                        <label className="check"><input type="checkbox" checked={layout.mirrorVertical} onChange={(event) => change({...layout, mirrorVertical: event.target.checked})}/><span className="small">{t('Mirror vertically')}</span></label>
-                    </div>
-                </section>
+                <RegionOrientation layout={layout} onChange={orient}/>
                 <section className="inspector-group">
                     <span className="eyebrow">{t('Regions')}</span>
                     {several ? (

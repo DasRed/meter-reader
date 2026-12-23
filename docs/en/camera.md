@@ -19,7 +19,7 @@ meter-reader needs just one thing from the camera: a URL that returns a current 
 
 - Choose the distance so that the counter fills about a third to half of the picture width. At 1600×1200 pixels a digit should be at least 40 pixels wide.
 - The lens of the OV2640 can be turned. For short distances turn it out a little until the digits are sharp. Loosen the glue on the thread carefully first.
-- Point the camera as straight at the counter as possible. A slight tilt is fixed by the fine rotation in [Picture and regions](regions.md), a strong slant is not.
+- Point the camera as straight at the counter as possible. A slight tilt is fixed by the rotation in [Picture and regions](regions.md), a strong slant is not.
 - If the flash reflects on the cover, diffuse light helps: baking paper or matt tape in front of the LED, or a camera tilted by a few degrees.
 
 ## Option 1: ESPHome via Home Assistant

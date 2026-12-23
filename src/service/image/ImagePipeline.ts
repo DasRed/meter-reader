@@ -14,6 +14,8 @@ interface RegionInputOptionsInterface {
 }
 
 interface ProcessedImageInterface {
+    /** Rotated and aligned, not adjusted: the frame in which new references are cut */
+    aligned: RGBImage;
     alignment: AlignmentResultInterface | null;
     /** Aligned and adjusted, the regions are cut from it */
     processed: RGBImage;
@@ -41,7 +43,7 @@ export default class ImagePipeline {
             }
         }
 
-        return {alignment, processed: ImageAdjuster.adjust(aligned, settings.adjustment), rotated};
+        return {aligned, alignment, processed: ImageAdjuster.adjust(aligned, settings.adjustment), rotated};
     }
 
     /** Region in the size of the model, the picture the model sees. */
@@ -66,9 +68,6 @@ export default class ImagePipeline {
     }
 
     static rotate(raw: RGBImage, settings: MeterImageInterface): RGBImage {
-        const mirrored = ImageTransformer.mirror(raw, settings.mirrorHorizontal, settings.mirrorVertical);
-        const turned   = ImageTransformer.rotate(mirrored, settings.rotation);
-
-        return settings.fineRotation === 0 ? turned : ImageTransformer.rotate(turned, settings.fineRotation);
+        return ImageTransformer.rotate(ImageTransformer.mirror(raw, settings.mirrorHorizontal, settings.mirrorVertical), settings.rotation);
     }
 }
