@@ -1,3 +1,9 @@
+## [1.4.0](https://github.com/dasred/meter-reader/compare/v1.3.2...v1.4.0) (2026-12-23)
+
+### Features
+
+* improved adjustment ([2a77977](https://github.com/dasred/meter-reader/commit/2a7797770a480b6853d8397fa091abb3ff7f4f51))
+
 ## [1.3.2](https://github.com/dasred/meter-reader/compare/v1.3.1...v1.3.2) (2026-12-18)
 
 ### Bug Fixes
